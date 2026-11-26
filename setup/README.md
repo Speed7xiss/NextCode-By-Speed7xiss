@@ -1,7 +1,11 @@
 # Setup — NextCode
 
-Tudo de instalação, diagnóstico e atualização vive aqui. Os `.bat` na raiz do
-projeto são só atalhos para estes arquivos.
+Esta é a pasta da comunidade. Comece pelo **LEIA-ME.md** — ele explica os botões
+`INSTALAR.bat`, `ATUALIZAR.bat` e `DIAGNOSTICO.bat` em português, com a URL da API
+já configurada.
+
+Este arquivo é a referência técnica dos scripts. Os `.bat` na raiz do projeto são
+atalhos para os arquivos daqui.
 
 Ordem para uma máquina nova:
 

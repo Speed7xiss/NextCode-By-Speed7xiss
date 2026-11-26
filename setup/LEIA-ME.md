@@ -1,0 +1,79 @@
+# NextCode — pasta da comunidade
+
+Esta pasta é tudo que você precisa para instalar, diagnosticar e atualizar o NextCode.
+Não precisa buildar nada, não precisa Ollama, não precisa chave de API.
+
+Discord: https://discord.gg/ZbXw82pjfG
+
+## Começando
+
+1. Baixe o zip do NextCode e extraia num caminho simples, por exemplo
+   `C:\NextCode` (evite pastas com acentos).
+2. Abra a pasta `setup`.
+3. Dê **duplo clique em `INSTALAR.bat`**.
+
+O instalador faz, sozinho:
+
+- instala o WebView2 se faltar
+- instala o Cloudflare WARP se faltar (pode aparecer uma tela do Windows pedindo permissão)
+- instala o `opencode` global, o `AGENTS.md`, as skills e os subagents
+- escolhe o modelo exclusivo padrão
+- corrige o proxy local e grava a URL da API de atualização
+- testa tudo e mostra o resultado
+
+Depois abra `build\NextCode.exe`.
+
+## Botões
+
+| Arquivo | O que faz |
+|---|---|
+| `INSTALAR.bat` | instalação completa, uma vez |
+| `ATUALIZAR.bat` | baixa a versão nova, valida o hash e troca o engine |
+| `DIAGNOSTICO.bat` | verifica reset, WARP, proxy, MITM e API; aplica correções seguras |
+| `setup.bat` | reinstala só CLI + persona + skills + subagents |
+| `select-nextcode-model.bat` | escolhe o modelo padrão |
+
+Para só consultar a versão sem baixar nada:
+
+```
+ATUALIZAR.bat -Check
+```
+
+## Modelos
+
+Os modelos exclusivos aparecem no seletor do app dentro de **OpenCode Free**:
+Hy4 Flash Free, DeepSeek V4.1 Flash Free, MiMo-v2.6 Flash Free, Beam Free,
+Big Pickle, Flint 40B Free, Iceman Free, Nemotron 3.5 Lightning Free,
+Nemotron 3.5 Super VL Free, Seaglass Alpha Free e Tidepool Alpha Free.
+
+O grupo **Ollama** é local e não é usado — pode ignorar. Para visão, escolha
+**Nemotron 3.5 Super VL Free** e marque como padrão pela estrela no seletor.
+
+## Reset de uso
+
+Quando aparecer o limite, clique em **reset usage** no app. Ele usa o WARP para
+trocar o IP e, se o Cloudflare recusar, cai para Tor automaticamente.
+Se o reset falhar, rode `DIAGNOSTICO.bat` e leia as mensagens — elas dizem
+exatamente qual etapa travou.
+
+## Atualização
+
+A API de versão é `https://nextcode-by-speed7xiss.onrender.com/manifest.json`.
+O `ATUALIZAR.bat` compara com a versão local, baixa o engine da release do
+GitHub, confere o SHA-256 e só então substitui. Se algo falhar, o engine
+anterior é restaurado.
+
+Logs e backup ficam em `backup\`:
+
+- `autoupdate.log` — histórico de atualizações
+- `opencode-cli-<versao>.exe` — engine anterior
+- `autoupdate-state.json` — última versão aplicada
+
+## Erros comuns
+
+- `ECONNREFUSED` no Updates: WARP estava em modo `doh` em vez de `proxy`.
+  `DIAGNOSTICO.bat` troca para proxy na porta 40000.
+- `CF_HAPPY_EYEBALLS_MITM_FAILURE`: certificado do WARP não confiável.
+  Instale o certificado do Cloudflare WARP na raiz confiável do Windows.
+- reset não troca o IP: o Cloudflare limitou os registros. O script tenta
+  algumas vezes e usa Tor; instale o Tor Browser se quiser esse fallback.
