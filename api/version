@@ -2,7 +2,7 @@
   "version": "3.0.1",
   "channel": "prod",
   "engine": {
-    "url": "https://github.com/Speed7xiss/NextCode-By-Speed7xiss/releases/download/v3.0.1/opencode-cli.exe",
+    "url": "https://github.com/Speed7xiss/NextCode-Releases/releases/download/v3.0.1/opencode-cli.exe",
     "sha256": "b922383d7e9d991d01784461191760f37b04d6230b4e56aa4d44b1cf572978ae",
     "size": 264427520
   },
