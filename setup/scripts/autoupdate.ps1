@@ -121,6 +121,7 @@ $hash = Download-Verified $manifest.engine.url $manifest.engine.sha256 $newEngin
 Log "engine verified sha256=$hash"
 
 $oldEngine = Join-Path $backup ('opencode-cli-' + $current + '.exe')
+New-Item -ItemType Directory -Path (Split-Path -Parent $engine) -Force | Out-Null
 if (Test-Path -LiteralPath $engine) { Copy-Item -LiteralPath $engine -Destination $oldEngine -Force }
 
 try {
@@ -138,7 +139,9 @@ try {
   Log "engine updated to $target"
 } catch {
   if (Test-Path -LiteralPath $oldEngine) { Copy-Item -LiteralPath $oldEngine -Destination $engine -Force }
-  [System.IO.File]::WriteAllText($versionFile, $current, (New-Object System.Text.UTF8Encoding($false)))
+  if (Test-Path -LiteralPath (Split-Path -Parent $versionFile)) {
+    [System.IO.File]::WriteAllText($versionFile, $current, (New-Object System.Text.UTF8Encoding($false)))
+  }
   Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
   throw "update failed and rolled back: $($_.Exception.Message)"
 }
