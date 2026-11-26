@@ -10,7 +10,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 function Step([string]$text) { Write-Host ('[install] ' + $text) -ForegroundColor Cyan }
 function Done([string]$text) { Write-Host ('[ok] ' + $text) -ForegroundColor Green }
 
@@ -77,17 +77,17 @@ if ($Bundle) {
 }
 
 Step 'installing the global CLI, persona and subagents'
-& (Join-Path $root 'setup.ps1')
+& (Join-Path $PSScriptRoot 'setup.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'setup.ps1 failed' }
 Done 'setup complete'
 
 Step 'selecting the exclusive NextCode model'
-& (Join-Path $root 'select-nextcode-model.ps1')
+& (Join-Path $PSScriptRoot 'select-nextcode-model.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'model selection failed' }
 Done 'exclusive model selected'
 
 Step 'running diagnostics with safe fixes'
-& (Join-Path $root 'doctor.ps1') -Fix $ApiUrl
+& (Join-Path $PSScriptRoot 'doctor.ps1') -Fix $ApiUrl
 Done 'diagnostics complete'
 
 Step 'smoke test'

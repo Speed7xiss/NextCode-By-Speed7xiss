@@ -6,7 +6,7 @@ param([switch]$Fix, [string]$ApiUrl)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $backup = Join-Path $root 'backup'
 New-Item -ItemType Directory -Path $backup -Force | Out-Null
 $issues = [System.Collections.Generic.List[string]]::new()
@@ -45,7 +45,7 @@ if (Test-Path -LiteralPath $exe) {
   Say 'OK' ('engine installed: ' + $version.Trim())
 } else {
   Warn 'global CLI missing - run setup.bat'
-  if ($Fix) { & (Join-Path $root 'setup.ps1') }
+  if ($Fix) { & (Join-Path $PSScriptRoot 'setup.ps1') }
 }
 
 # 2. WebView2 (the desktop shell will not start without it)

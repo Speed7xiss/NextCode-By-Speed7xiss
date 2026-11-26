@@ -64,7 +64,8 @@ validation, reporting, osint-globe. `setup.bat` installs all of them globally.
 
 ## Community install (one command)
 
-Give people the zip and this line:
+All setup scripts live in `setup\` (see `setup\README.md`). The `.bat` files in
+the project root are shortcuts to them. Give people the zip and this line:
 
 ```
 install.bat
