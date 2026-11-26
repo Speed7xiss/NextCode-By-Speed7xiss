@@ -1,0 +1,29 @@
+# --- Dependencies ---
+node_modules/
+.bun-cache/
+
+# --- Build output (anchored to repo root) ---
+/build/
+# Packaged desktop bundle. Binaries are published on the CDN referenced by api/manifest.json,
+# never committed: GitHub rejects files over 100 MB and LFS would cap releases.
+nextcode/
+dist/
+dist-node/
+ts-dist/
+out/
+.turbo/
+*.bun-build
+tsconfig.tsbuildinfo
+
+# --- Local-only backups ---
+backup/
+
+# --- Logs & secrets ---
+*.log
+.env
+.env.*
+
+# --- OS junk ---
+Thumbs.db
+.DS_Store
+desktop.ini
