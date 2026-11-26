@@ -7,10 +7,15 @@ Discord: https://discord.gg/ZbXw82pjfG
 
 ## Começando
 
-1. Baixe o zip do NextCode e extraia num caminho simples, por exemplo
-   `C:\NextCode` (evite pastas com acentos).
+1. Extraia o zip num caminho simples, por exemplo `C:\NextCode`
+   (evite pastas com acentos).
 2. Abra a pasta `setup`.
-3. Dê **duplo clique em `INSTALAR.bat`**.
+3. Dê **duplo clique em `1 - INSTALAR.bat`**.
+
+Se você recebeu **só a pasta `setup`**, também funciona: a subpasta `payload`
+contém a persona, as skills e os subagents, e o instalador baixa o engine da
+release pública. O que não vem nela é o app desktop (`NextCode.exe`) — para isso
+é preciso o zip completo.
 
 O instalador faz, sozinho:
 

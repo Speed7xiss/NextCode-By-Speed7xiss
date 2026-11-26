@@ -16,9 +16,17 @@ function Done([string]$text) { Write-Host ('[ok] ' + $text) -ForegroundColor Gre
 
 Step 'checking the local bundle'
 if (-not (Test-Path -LiteralPath (Join-Path $root 'AGENTS.md'))) {
-  throw 'AGENTS.md missing - this is not a NextCode bundle. Extract the full zip, then run install.bat.'
-}
-Done 'bundle found'
+  $payload = Join-Path (Split-Path -Parent $PSScriptRoot) 'payload'
+  if (-not (Test-Path -LiteralPath (Join-Path $payload 'AGENTS.md'))) {
+    throw 'AGENTS.md missing. Copy the whole setup folder (including payload\) or extract the full NextCode zip.'
+  }
+  Step 'restoring persona, skills and subagents from setup\payload'
+  Copy-Item -LiteralPath (Join-Path $payload 'AGENTS.md') -Destination (Join-Path $root 'AGENTS.md') -Force
+  foreach ($folder in @('Skills','SubAgents')) {
+    Copy-Item -LiteralPath (Join-Path $payload $folder) -Destination (Join-Path $root $folder) -Recurse -Force
+  }
+  Done 'bundle restored from payload'
+} else { Done 'bundle found' }
 
 if ($ApiUrl) {
   $config = Join-Path $root 'update-api.txt'
@@ -27,6 +35,31 @@ if ($ApiUrl) {
   $env:NEXTCODE_UPDATE_API = $ApiUrl
   Done ('update API saved for this user: ' + $ApiUrl)
 }
+
+Step 'checking local engine'
+$enginePath = Join-Path $root 'build\resources\opencode-cli.exe'
+if (-not (Test-Path -LiteralPath $enginePath)) {
+  $base = $ApiUrl
+  if (-not $base -and $env:NEXTCODE_UPDATE_API) { $base = $env:NEXTCODE_UPDATE_API }
+  $apiConfig = Join-Path $root 'update-api.txt'
+  if (-not $base -and (Test-Path -LiteralPath $apiConfig)) { $base = (Get-Content -Raw -LiteralPath $apiConfig).Trim() }
+  if (-not $base) { throw 'No local engine and no update API. Run 1 - INSTALAR.bat or pass -ApiUrl.' }
+  $endpoint = if ($base.TrimEnd('/') -match '\.json$') { $base.TrimEnd('/') } else { $base.TrimEnd('/') + '/api/version' }
+  $manifest = (Invoke-WebRequest -Uri $endpoint -UseBasicParsing -TimeoutSec 30).Content | ConvertFrom-Json
+  if (-not $manifest.engine -or -not $manifest.engine.url -or -not $manifest.engine.sha256) {
+    throw 'manifest has no engine.url/sha256'
+  }
+  New-Item -ItemType Directory -Path (Split-Path -Parent $enginePath) -Force | Out-Null
+  Step 'downloading engine from the public release'
+  Invoke-WebRequest -Uri $manifest.engine.url -OutFile $enginePath -UseBasicParsing -TimeoutSec 600
+  $actual = (Get-FileHash -LiteralPath $enginePath -Algorithm SHA256).Hash.ToLowerInvariant()
+  if ($actual -ne $manifest.engine.sha256.ToLowerInvariant()) {
+    Remove-Item -LiteralPath $enginePath -Force
+    throw ('engine sha256 mismatch: got ' + $actual)
+  }
+  [System.IO.File]::WriteAllText((Join-Path $root 'build\resources\opencode-cli.version'), $manifest.version, (New-Object System.Text.UTF8Encoding($false)))
+  Done ('engine ' + $manifest.version + ' ready')
+} else { Done 'engine already present' }
 
 # WebView2 is the only hard prerequisite of the Electron shell.
 Step 'checking WebView2 runtime'
@@ -103,6 +136,10 @@ Done ('model ' + $model)
 
 Write-Host ''
 Write-Host 'Install finished. Next steps:' -ForegroundColor Green
-Write-Host '  1. Open build\NextCode.exe'
+if (Test-Path -LiteralPath (Join-Path $root 'build\NextCode.exe')) {
+  Write-Host '  1. Open build\NextCode.exe'
+} else {
+  Write-Host '  1. Desktop app not bundled here - extract the full NextCode zip for build\NextCode.exe'
+}
 Write-Host '  2. If the free limit appears, click reset usage in the desktop app'
-Write-Host '  3. Run autoupdate.bat -Check before each build; autoupdate.bat applies updates'
+Write-Host '  3. Run 2 - ATUALIZAR.bat -Check to see new versions'
