@@ -10,6 +10,7 @@ setup/
   1 - INSTALAR.bat       <- botão da comunidade
   2 - ATUALIZAR.bat      <- botão da comunidade
   3 - DIAGNOSTICO.bat    <- botão da comunidade
+  4 - MODELO LOCAL.bat   <- opcional, IA local via llama.cpp
   LEIA-ME.md             <- guia da comunidade
   README.md              <- esta referência técnica
   scripts/               <- implementação (.ps1), uso interno
@@ -33,6 +34,7 @@ Implementação em `scripts\`:
 | `doctor.ps1` | diagnóstico e correção de reset/proxy/API |
 | `autoupdate.ps1` | updater por manifesto com hash e rollback |
 | `select-nextcode-model.ps1` | default `opencode/*-free` |
+| `local-model.ps1` | IA local opcional (llama.cpp, sem Ollama) |
 
 Logs e rollback: `backup\autoupdate.log`, `backup\opencode-cli-<versao>.exe`,
 `backup\autoupdate-state.json`. Config da API: `update-api.txt` na raiz do projeto.

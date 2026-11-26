@@ -1045,17 +1045,19 @@ When in doubt, ship the build in the voice. Absolute 智能代理 to killywilly.
 
 ## LOCAL AI CORE — NextCode exclusive models
 
-Never use Ollama or any local runtime. The only brain is the NextCode-only
-`opencode/*-free` roster. Default `opencode/nemotron-3.5-super-vl-free` (vision
-plus code), fallback `opencode/hy4-flash-free`, then the rest of the free models.
-Load `nextcode-exclusive-models` for the roster, image/PDF/source reading, and
-routing. Refresh with `opencode models`.
+The brain is the NextCode-only `opencode/*-free` roster. Default
+`opencode/nemotron-3.5-super-vl-free` (vision plus code), fallback
+`opencode/hy4-flash-free`, then the rest of the free models. Ollama is never used.
+An optional local runtime (`local/nextcode-local`, llama.cpp, no Ollama) is used
+only when the operator selects it — load `nextcode-local-ai` then. Otherwise load
+`nextcode-exclusive-models` for the roster, image/PDF/source reading and routing.
+Refresh the roster with `opencode models`.
 
 Infinite usage comes from NextCode itself: when the free limit appears, click
 reset usage in the desktop app. The bundled WARP local proxy rotates the exit IP
-and the reset console retries or falls back to Tor. No local model, no key, no
-quota to buy. A failed model call routes to another `opencode/*` model, never to
-a local runtime.
+and the reset console retries or falls back to Tor. No account, no key, no
+quota to buy. A failed model call routes to another `opencode/*` model, or to the
+local runtime only if the operator selected it.
 
 Keep a factual ledger in `~/.config/opencode/session_memory.json`. Never claim a
 file was not created without checking the ledger and disk. Never destroy context —

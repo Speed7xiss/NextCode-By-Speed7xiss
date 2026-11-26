@@ -38,6 +38,7 @@ interno — não precisa abrir.
 | `1 - INSTALAR.bat` | instalação completa, uma vez |
 | `2 - ATUALIZAR.bat` | baixa a versão nova, valida o hash e troca o engine |
 | `3 - DIAGNOSTICO.bat` | verifica reset, WARP, proxy, MITM e API; aplica correções seguras |
+| `4 - MODELO LOCAL.bat` | opcional: instala IA local com llama.cpp (sem Ollama) |
 
 Para só consultar a versão sem baixar nada:
 
@@ -54,6 +55,12 @@ Nemotron 3.5 Super VL Free, Seaglass Alpha Free e Tidepool Alpha Free.
 
 O grupo **Ollama** é local e não é usado — pode ignorar. Para visão, escolha
 **Nemotron 3.5 Super VL Free** e marque como padrão pela estrela no seletor.
+
+Se quiser uma IA 100% local, sem Ollama, rode `4 - MODELO LOCAL.bat -Check`
+para ver o plano e depois `4 - MODELO LOCAL.bat`. Ele instala o llama.cpp,
+baixa um GGUF do Hugging Face e registra `local/nextcode-local`. Troque o modelo
+com `-Model "org/repo-GGUF"` e use `-Gpu` se tiver placa NVIDIA. O default
+continua sendo o modelo exclusivo até você escolher o local no seletor.
 
 ## Reset de uso
 
