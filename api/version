@@ -1,15 +1,15 @@
 {
-  "version": "3.0.0",
+  "version": "3.0.1",
   "channel": "prod",
   "engine": {
-    "url": "https://example.com/nextcode/opencode-cli-3.0.0.exe",
-    "sha256": "REPLACE_WITH_SHA256_OF_THE_EXE",
-    "size": 264423936
+    "url": "https://github.com/Speed7xiss/NextCode-By-Speed7xiss/releases/download/v3.0.1/opencode-cli.exe",
+    "sha256": "b922383d7e9d991d01784461191760f37b04d6230b4e56aa4d44b1cf572978ae",
+    "size": 264427520
   },
   "metadata": {
     "package": "@opencode/cli"
   },
   "app": null,
-  "notes": "Initial manifest. Replace the URL and hash before hosting.",
-  "published_at": "2026-11-25T00:00:00Z"
+  "notes": "3.0.1: autoupdate via hosted API, reset/proxy diagnostics, community installer. Engine verified by SHA-256.",
+  "published_at": "2026-11-26T00:00:00Z"
 }
