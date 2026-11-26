@@ -3,7 +3,7 @@ setlocal EnableExtensions
 title NextCode - Atualizar (comunidade)
 
 cd /d "%~dp0.."
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0autoupdate.ps1" -ApiUrl "https://nextcode-by-speed7xiss.onrender.com/manifest.json" %*
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\autoupdate.ps1" -ApiUrl "https://nextcode-by-speed7xiss.onrender.com/manifest.json" %*
 if errorlevel 1 (
   echo.
   echo A atualizacao falhou. O engine anterior foi restaurado.

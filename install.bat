@@ -1,2 +1,2 @@
 @echo off
-call "%~dp0setup\install.bat" %*
+call "%~dp0setup\1 - INSTALAR.bat" %*

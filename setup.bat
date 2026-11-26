@@ -1,2 +1,3 @@
 @echo off
-call "%~dp0setup\setup.bat" %*
+cd /d "%~dp0.."
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup\scripts\setup.ps1" %*

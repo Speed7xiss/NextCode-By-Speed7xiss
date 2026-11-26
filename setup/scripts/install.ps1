@@ -10,7 +10,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$root = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
 function Step([string]$text) { Write-Host ('[install] ' + $text) -ForegroundColor Cyan }
 function Done([string]$text) { Write-Host ('[ok] ' + $text) -ForegroundColor Green }
 

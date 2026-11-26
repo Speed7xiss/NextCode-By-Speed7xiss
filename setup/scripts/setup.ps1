@@ -5,7 +5,7 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$Root      = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$Root      = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
 $Engine    = Join-Path $Root 'build\resources\opencode-cli.exe'
 $StampFile = Join-Path $Root 'build\resources\opencode-cli.version'
 $StateDir  = Join-Path $env:LOCALAPPDATA 'NextCode'

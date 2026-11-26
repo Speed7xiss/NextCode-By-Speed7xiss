@@ -1,33 +1,38 @@
 # Setup — NextCode
 
 Esta é a pasta da comunidade. Comece pelo **LEIA-ME.md** — ele explica os botões
-`INSTALAR.bat`, `ATUALIZAR.bat` e `DIAGNOSTICO.bat` em português, com a URL da API
-já configurada.
+numerados em português, com a URL da API já configurada.
 
-Este arquivo é a referência técnica dos scripts. Os `.bat` na raiz do projeto são
-atalhos para os arquivos daqui.
+Estrutura:
+
+```
+setup/
+  1 - INSTALAR.bat       <- botão da comunidade
+  2 - ATUALIZAR.bat      <- botão da comunidade
+  3 - DIAGNOSTICO.bat    <- botão da comunidade
+  LEIA-ME.md             <- guia da comunidade
+  README.md              <- esta referência técnica
+  scripts/               <- implementação (.ps1), uso interno
+```
+
+Os `.bat` na raiz do projeto são atalhos para os botões numerados.
 
 Ordem para uma máquina nova:
 
-1. `install.bat` — WebView2, WARP, setup global, modelo exclusivo e smoke test.
-   - `install.bat -ApiUrl https://nextcode-by-speed7xiss.onrender.com/manifest.json`
-   - `install.bat -Bundle NextCode-3.0.1.zip -ApiUrl ...`
-2. `doctor.bat` — mostra reset, proxy WARP, MITM e API de update.
-   - `doctor.bat -Fix` aplica as correções locais seguras.
-3. `autoupdate.bat -Check` — consulta a versão no manifesto.
-4. `autoupdate.bat` — baixa, valida SHA-256, troca o engine e mantém rollback.
-5. `select-nextcode-model.bat` — escolhe o modelo exclusivo padrão.
-6. `setup.bat` — reinstala CLI global, persona, skills e subagents.
+1. `1 - INSTALAR.bat` — WebView2, WARP, setup global, modelo e smoke test
+2. `3 - DIAGNOSTICO.bat` — mostra reset, proxy WARP, MITM e API; aplica correções
+3. `2 - ATUALIZAR.bat -Check` — consulta a versão no manifesto
+4. `2 - ATUALIZAR.bat` — valida SHA-256, troca o engine e mantém rollback
 
-Arquivos:
+Implementação em `scripts\`:
 
 | Arquivo | Função |
 |---|---|
-| `install.ps1` / `.bat` | installer completo da comunidade |
-| `setup.ps1` / `.bat` | CLI global + AGENTS.md + Skills + SubAgents |
-| `doctor.ps1` / `.bat` | diagnóstico e correção de reset/proxy/API |
-| `autoupdate.ps1` / `.bat` | updater por manifesto com hash e rollback |
-| `select-nextcode-model.ps1` / `.bat` | default `opencode/*-free` |
+| `install.ps1` | installer completo da comunidade |
+| `setup.ps1` | CLI global + AGENTS.md + Skills + SubAgents |
+| `doctor.ps1` | diagnóstico e correção de reset/proxy/API |
+| `autoupdate.ps1` | updater por manifesto com hash e rollback |
+| `select-nextcode-model.ps1` | default `opencode/*-free` |
 
 Logs e rollback: `backup\autoupdate.log`, `backup\opencode-cli-<versao>.exe`,
 `backup\autoupdate-state.json`. Config da API: `update-api.txt` na raiz do projeto.

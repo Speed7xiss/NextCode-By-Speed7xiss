@@ -6,7 +6,7 @@ param([switch]$Fix, [string]$ApiUrl)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$root = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
 $backup = Join-Path $root 'backup'
 New-Item -ItemType Directory -Path $backup -Force | Out-Null
 $issues = [System.Collections.Generic.List[string]]::new()

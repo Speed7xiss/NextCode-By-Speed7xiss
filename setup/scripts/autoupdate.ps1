@@ -11,7 +11,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$root = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
 $backup = Join-Path $root 'backup'
 $logPath = Join-Path $backup 'autoupdate.log'
 $versionFile = Join-Path $root 'build\resources\opencode-cli.version'

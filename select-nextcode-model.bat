@@ -1,2 +1,3 @@
 @echo off
-call "%~dp0setup\select-nextcode-model.bat" %*
+cd /d "%~dp0.."
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup\scripts\select-nextcode-model.ps1" %*

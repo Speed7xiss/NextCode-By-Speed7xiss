@@ -25,18 +25,19 @@ Depois abra `build\NextCode.exe`.
 
 ## Botões
 
+Use só os três botões numerados. O resto está dentro de `scripts\` e é
+interno — não precisa abrir.
+
 | Arquivo | O que faz |
 |---|---|
-| `INSTALAR.bat` | instalação completa, uma vez |
-| `ATUALIZAR.bat` | baixa a versão nova, valida o hash e troca o engine |
-| `DIAGNOSTICO.bat` | verifica reset, WARP, proxy, MITM e API; aplica correções seguras |
-| `setup.bat` | reinstala só CLI + persona + skills + subagents |
-| `select-nextcode-model.bat` | escolhe o modelo padrão |
+| `1 - INSTALAR.bat` | instalação completa, uma vez |
+| `2 - ATUALIZAR.bat` | baixa a versão nova, valida o hash e troca o engine |
+| `3 - DIAGNOSTICO.bat` | verifica reset, WARP, proxy, MITM e API; aplica correções seguras |
 
 Para só consultar a versão sem baixar nada:
 
 ```
-ATUALIZAR.bat -Check
+2 - ATUALIZAR.bat -Check
 ```
 
 ## Modelos
@@ -53,13 +54,13 @@ O grupo **Ollama** é local e não é usado — pode ignorar. Para visão, escol
 
 Quando aparecer o limite, clique em **reset usage** no app. Ele usa o WARP para
 trocar o IP e, se o Cloudflare recusar, cai para Tor automaticamente.
-Se o reset falhar, rode `DIAGNOSTICO.bat` e leia as mensagens — elas dizem
+Se o reset falhar, rode `3 - DIAGNOSTICO.bat` e leia as mensagens — elas dizem
 exatamente qual etapa travou.
 
 ## Atualização
 
 A API de versão é `https://nextcode-by-speed7xiss.onrender.com/manifest.json`.
-O `ATUALIZAR.bat` compara com a versão local, baixa o engine da release do
+O `2 - ATUALIZAR.bat` compara com a versão local, baixa o engine da release do
 GitHub, confere o SHA-256 e só então substitui. Se algo falhar, o engine
 anterior é restaurado.
 
@@ -72,7 +73,7 @@ Logs e backup ficam em `backup\`:
 ## Erros comuns
 
 - `ECONNREFUSED` no Updates: WARP estava em modo `doh` em vez de `proxy`.
-  `DIAGNOSTICO.bat` troca para proxy na porta 40000.
+  `3 - DIAGNOSTICO.bat` troca para proxy na porta 40000.
 - `CF_HAPPY_EYEBALLS_MITM_FAILURE`: certificado do WARP não confiável.
   Instale o certificado do Cloudflare WARP na raiz confiável do Windows.
 - reset não troca o IP: o Cloudflare limitou os registros. O script tenta
