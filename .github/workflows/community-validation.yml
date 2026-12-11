@@ -28,4 +28,4 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate Skills and SubAgents
         shell: pwsh
-        run: ./setup/scripts/validate-agents.ps1 -Root .
+        run: ./setup/scripts/validate-agents.ps1 -Root $PWD.Path
