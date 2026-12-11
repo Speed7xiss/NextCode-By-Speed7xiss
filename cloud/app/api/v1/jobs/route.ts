@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   try {
     const sql = getSql()
     const rows = await sql`
-      SELECT j.id, j.project_id, j.prompt, j.output_kind, j.language, j.status, j.created_at, j.updated_at
+      SELECT j.id, j.project_id, j.prompt, j.output_kind, j.language, j.status, j.progress, j.result_summary, j.error_message, j.created_at, j.updated_at
       FROM jobs j JOIN profiles p ON p.id = j.profile_id
       WHERE p.id = ${profileId} AND p.account_id = ${session.accountId}
       ORDER BY j.created_at DESC LIMIT 100
