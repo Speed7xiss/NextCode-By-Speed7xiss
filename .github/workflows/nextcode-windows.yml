@@ -1,0 +1,75 @@
+name: NextCode Windows verification
+
+on:
+  push:
+    branches:
+      - refactor/stability-and-reliability
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: CLI + Desktop + packaged executables
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install workspace dependencies
+        working-directory: src
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck CLI
+        working-directory: src
+        run: bun run --cwd packages/cli typecheck
+
+      - name: Typecheck Desktop
+        working-directory: src
+        run: bun run --cwd packages/desktop typecheck
+
+      - name: Test CLI
+        working-directory: src
+        run: bun run --cwd packages/cli test
+
+      - name: Test Desktop
+        working-directory: src
+        run: bun run --cwd packages/desktop test
+
+      - name: Build standalone CLI and Desktop
+        shell: cmd
+        env:
+          CI: "true"
+          NEXTCODE_SOURCE_REF: refactor/stability-and-reliability
+        run: call build.bat
+
+      - name: Verify packaged outputs
+        shell: pwsh
+        run: |
+          $required = @(
+            "build\NextCode.exe",
+            "build\nextcode.exe",
+            "build\resources\opencode-cli.exe",
+            "build\resources\opencode-cli.version"
+          )
+          foreach ($file in $required) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+              throw "Missing packaged output: $file"
+            }
+          }
+          $version = & ".\build\nextcode.exe" --version
+          if ($LASTEXITCODE -ne 0 -or -not $version) {
+            throw "Standalone NextCode CLI smoke test failed."
+          }
+          Write-Host "CLI version: $version"
+          Write-Host "Desktop and CLI artifacts are present."
