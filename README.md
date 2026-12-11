@@ -38,7 +38,7 @@ on your user PATH, installs this folder's `AGENTS.md` and `SubAgents\` into
 config is backed up and only the `skills` entry is touched. re-running setup only copies files
 that changed.
 
-after `update.bat` swaps in a newer engine, re-run `setup.bat` to refresh the global CLI.
+`autoupdate.bat` updates the Desktop-bundled engine and both installed CLI copies together; no setup rerun is needed.
 
 `uninstall.bat` removes exactly the files setup wrote (tracked in
 `%LOCALAPPDATA%\NextCode\installed-files.txt`), restores `opencode.json` and cleans PATH.
@@ -48,7 +48,7 @@ after `update.bat` swaps in a newer engine, re-run `setup.bat` to refresh the gl
 NextCode Desktop and the standalone CLI use the same NextCode Cloud device authorization.
 On the first Desktop launch, NextCode opens the Discord device-approval flow. In a terminal,
 run `nextcode auth device` to connect the CLI installation. Both clients reuse the same
-device credential at `%USERPROFILE%\\.nextcode\\device.json` on Windows.
+device credential at `%USERPROFILE%\.nextcode\device.json` on Windows.
 
 A valid Discord-linked device is required before the local engine starts. If a device is
 revoked in NextCode Cloud, reconnect it with `nextcode auth device`. Keep the local
@@ -116,8 +116,6 @@ autoupdate.bat -Check     report available version
 autoupdate.bat            download, verify SHA-256, stage, swap, keep rollback
 ```
 
-`update.ts` uses the same API and falls back to the upstream npm feed. The CLI
-updater was patched to honour `NEXTCODE_UPDATE_API` as well. Logs and rollback
-copies live in `backup\`.
+`update.ts` delegates to the same rollback-capable PowerShell updater. NextCode disables the inherited OpenCode package updater so it cannot replace the fork with an upstream binary. Logs and rollback copies live in `backup\`.
 
 
