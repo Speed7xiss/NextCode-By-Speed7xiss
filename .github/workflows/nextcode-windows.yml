@@ -94,6 +94,11 @@ jobs:
             throw "Standalone NextCode CLI smoke test failed."
           }
           Write-Host "CLI version: $version"
+          $authHelp = (& ".\build\nextcode.exe" auth device --help 2>&1 | Out-String)
+          if ($LASTEXITCODE -ne 0 -or $authHelp -notmatch "device") {
+            throw "Discord device authorization command smoke test failed."
+          }
+          Write-Host "Discord device authorization command is registered."
           Write-Host "Desktop and CLI artifacts are present."
 
       - name: Package launcher update archive
