@@ -4,9 +4,10 @@ title NextCode Build
 
 rem Run from the folder this script lives in, no matter where it was launched from.
 cd /d "%~dp0"
+if not defined NEXTCODE_SOURCE_REF set "NEXTCODE_SOURCE_REF=refactor/stability-and-reliability"
 if errorlevel 1 (
   echo Could not enter "%~dp0".
-  pause
+  if not defined CI if not defined CI pause
   exit /b 1
 )
 
@@ -20,7 +21,7 @@ if errorlevel 1 (
   powershell -NoProfile -ExecutionPolicy Bypass -Command "irm bun.sh/install.ps1 | iex"
   if errorlevel 1 (
     echo Bun could not be installed automatically. Install it from https://bun.sh
-    pause
+    if not defined CI if not defined CI pause
     exit /b 1
   )
   set "PATH=%USERPROFILE%\.bun\bin;%PATH%"
@@ -28,7 +29,7 @@ if errorlevel 1 (
 where bun >nul 2>nul
 if errorlevel 1 (
   echo Bun did not install correctly. Install it from https://bun.sh and run this again.
-  pause
+  if not defined CI if not defined CI pause
   exit /b 1
 )
 
@@ -39,14 +40,14 @@ if not exist "%~dp0src\package.json" (
   echo The src folder is missing and could not be restored. Download the whole project
   echo from https://github.com/NextCoder-afk/NextCode- and run this script from its build
   echo location, next to the src folder.
-  pause
+  if not defined CI if not defined CI pause
   exit /b 1
 )
 
 cd /d "%~dp0src"
 if errorlevel 1 (
   echo Could not enter "%~dp0src".
-  pause
+  if not defined CI if not defined CI pause
   exit /b 1
 )
 
@@ -135,7 +136,7 @@ if errorlevel 1 goto fail
 echo.
 echo Done. NextCode is in "%OUT%":
 for %%f in ("%OUT%\*.exe") do echo   %%~nxf
-pause
+if not defined CI pause
 exit /b 0
 
 :fetchsrc
@@ -143,7 +144,7 @@ echo The src folder is missing. Fetching source from the NextCode repository...
 set "FETCH_DIR=%TEMP%\NextCode-source-%RANDOM%-%RANDOM%"
 where git >nul 2>nul
 if not errorlevel 1 (
-  git clone --depth 1 https://github.com/Speed7xiss/NextCode-By-Speed7xiss.git "%FETCH_DIR%"
+  git clone --depth 1 --branch "%NEXTCODE_SOURCE_REF%" https://github.com/Speed7xiss/NextCode-By-Speed7xiss.git "%FETCH_DIR%"
   if not errorlevel 1 if exist "%FETCH_DIR%\src\package.json" (
     robocopy "%FETCH_DIR%\src" "%~dp0src" /E /NFL /NDL /NJH /NJS >nul
     if errorlevel 8 (
@@ -156,7 +157,7 @@ if not errorlevel 1 (
   )
 )
 rem Git is unavailable or clone failed: use the same repository's GitHub archive.
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $z=Join-Path $env:TEMP ('nextcode-src-' + [guid]::NewGuid().ToString('N') + '.zip'); $d=Join-Path $env:TEMP ('nextcode-unzip-' + [guid]::NewGuid().ToString('N')); try { Invoke-WebRequest 'https://api.github.com/repos/Speed7xiss/NextCode-By-Speed7xiss/zipball/main' -OutFile $z -UseBasicParsing -TimeoutSec 300; Expand-Archive -LiteralPath $z -DestinationPath $d -Force; $root=Get-ChildItem -LiteralPath $d -Directory | Select-Object -First 1; if (-not $root -or -not (Test-Path -LiteralPath (Join-Path $root.FullName 'src\package.json'))) { throw 'Downloaded archive does not contain src/package.json.' }; Copy-Item -LiteralPath (Join-Path $root.FullName 'src') -Destination '%~dp0src' -Recurse -Force; if (-not (Test-Path -LiteralPath '%~dp0src\package.json')) { throw 'Source copy did not complete.' } } finally { Remove-Item -LiteralPath $z,$d -Recurse -Force -ErrorAction SilentlyContinue }"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $z=Join-Path $env:TEMP ('nextcode-src-' + [guid]::NewGuid().ToString('N') + '.zip'); $d=Join-Path $env:TEMP ('nextcode-unzip-' + [guid]::NewGuid().ToString('N')); try { Invoke-WebRequest 'https://api.github.com/repos/Speed7xiss/NextCode-By-Speed7xiss/zipball/$env:NEXTCODE_SOURCE_REF' -OutFile $z -UseBasicParsing -TimeoutSec 300; Expand-Archive -LiteralPath $z -DestinationPath $d -Force; $root=Get-ChildItem -LiteralPath $d -Directory | Select-Object -First 1; if (-not $root -or -not (Test-Path -LiteralPath (Join-Path $root.FullName 'src\package.json'))) { throw 'Downloaded archive does not contain src/package.json.' }; Copy-Item -LiteralPath (Join-Path $root.FullName 'src') -Destination '%~dp0src' -Recurse -Force; if (-not (Test-Path -LiteralPath '%~dp0src\package.json')) { throw 'Source copy did not complete.' } } finally { Remove-Item -LiteralPath $z,$d -Recurse -Force -ErrorAction SilentlyContinue }"
 if errorlevel 1 (
   echo Source download failed. Download the full NextCode repository and retry.
   exit /b 1
@@ -166,5 +167,5 @@ goto :eof
 :fail
 echo.
 echo Build failed. Fix the error above and run build.bat again.
-pause
+if not defined CI pause
 exit /b 1
