@@ -101,10 +101,11 @@ if ($Bundle) {
   if (-not $exe) { throw 'bundle has no NextCode.exe' }
   $source = $exe.Directory.FullName
   $destination = Join-Path $root 'build'
+  New-Item -ItemType Directory -Path $destination -Force | Out-Null
   Get-CimInstance Win32_Process |
     Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($destination, [System.StringComparison]::OrdinalIgnoreCase) } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-  Copy-Item -LiteralPath (Join-Path $source '*') -Destination $destination -Recurse -Force
+  Get-ChildItem -LiteralPath $source -Force | Copy-Item -Destination $destination -Recurse -Force
   Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
   Done 'bundle installed into build\'
 }
@@ -114,14 +115,22 @@ Step 'installing the global CLI, persona and subagents'
 if ($LASTEXITCODE -ne 0) { throw 'setup.ps1 failed' }
 Done 'setup complete'
 
-Step 'selecting the exclusive NextCode model'
-& (Join-Path $PSScriptRoot 'select-nextcode-model.ps1')
-if ($LASTEXITCODE -ne 0) { throw 'model selection failed' }
-Done 'exclusive model selected'
-
 Step 'running diagnostics with safe fixes'
 & (Join-Path $PSScriptRoot 'doctor.ps1') -Fix $ApiUrl
+if (-not $?) { throw 'diagnostics failed' }
 Done 'diagnostics complete'
+
+Step 'connecting this installation to Discord'
+$cli = Join-Path $env:LOCALAPPDATA 'NextCode\bin\nextcode.exe'
+if (-not (Test-Path -LiteralPath $cli)) { throw 'NextCode CLI missing before account authorization' }
+& $cli auth device
+if ($LASTEXITCODE -ne 0) { throw 'Discord device authorization failed or was cancelled' }
+Done 'Discord account connected'
+
+Step 'selecting the exclusive NextCode model'
+& (Join-Path $PSScriptRoot 'select-nextcode-model.ps1')
+if (-not $?) { throw 'model selection failed' }
+Done 'exclusive model selected'
 
 Step 'smoke test'
 $cli = Join-Path $env:LOCALAPPDATA 'NextCode\bin\nextcode.exe'
