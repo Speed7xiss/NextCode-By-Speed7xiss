@@ -61,6 +61,7 @@ if (Test-Path -LiteralPath $TargetVer) {
 }
 if (-not (Test-Path -LiteralPath $TargetExe) -or
     -not (Test-Path -LiteralPath $NextCodeExe) -or
+    -not (Test-Path -LiteralPath $NextCodeVer) -or
     $sourceVersion -ne $installedVersion) {
   Write-Host "      engine $installedVersion -> $sourceVersion"
   Copy-Item -LiteralPath $Engine -Destination $TargetExe -Force
