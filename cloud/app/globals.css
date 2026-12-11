@@ -485,3 +485,17 @@ body { background:#0d100f; color:#e8ece7; }
  .overview-card:last-child { border-bottom:0; }
  .community-card,.collaborate-card { border-radius:3px; }
 }
+
+
+/* Pix QR presentation */
+.pix-qr-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:2px 0 20px}
+.pix-qr-card{width:232px;height:232px;display:grid;place-items:center;padding:11px;background:#f8faf6;border:1px solid rgba(193,231,122,.24);border-radius:4px}
+.pix-qr-card svg{display:block;width:100%;height:100%}
+.pix-qr-caption{font-size:8px;letter-spacing:1.25px;color:#9eaa9f;font-weight:800;text-align:center}
+.pix-recipient{display:flex;flex-direction:column;gap:4px;padding:13px 0;border-top:1px solid rgba(219,231,220,.1)}
+.pix-recipient b{font:700 15px Manrope,sans-serif;color:#edf1eb}
+.pix-recipient small{font-size:9px;color:#89978b;letter-spacing:.7px}
+.pix-key-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(219,231,220,.1)}
+.pix-key-row .pix-key{font:600 13px 'DM Sans',sans-serif;letter-spacing:.2px;margin:0;white-space:nowrap}
+.pix-instruction{line-height:1.7}
+@media(max-width:640px){.pix-qr-card{width:216px;height:216px}.pix-key-row .pix-key{font-size:12px}}
