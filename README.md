@@ -29,7 +29,8 @@ via PATH, `C:\Program Files\Tor\Tor\tor.exe` or inside a Tor Browser install).
 
 1. run `build.bat` once (needs the engine in `build\resources\opencode-cli.exe`)
 2. run `setup.bat`
-3. open a new terminal and type `nextcode` (or `opencode` for compatibility)
+3. run `nextcode auth device` once and approve the device in the browser with Discord
+4. open a new terminal and type `nextcode` (or `opencode` for compatibility)
 
 setup copies the same engine to `%LOCALAPPDATA%\NextCode\bin\nextcode.exe` and `opencode.exe`, puts that folder first
 on your user PATH, installs this folder's `AGENTS.md` and `SubAgents\` into
@@ -41,6 +42,17 @@ after `update.bat` swaps in a newer engine, re-run `setup.bat` to refresh the gl
 
 `uninstall.bat` removes exactly the files setup wrote (tracked in
 `%LOCALAPPDATA%\NextCode\installed-files.txt`), restores `opencode.json` and cleans PATH.
+
+## Discord account required
+
+NextCode Desktop and the standalone CLI use the same NextCode Cloud device authorization.
+On the first Desktop launch, NextCode opens the Discord device-approval flow. In a terminal,
+run `nextcode auth device` to connect the CLI installation. Both clients reuse the same
+device credential at `%USERPROFILE%\\.nextcode\\device.json` on Windows.
+
+A valid Discord-linked device is required before the local engine starts. If a device is
+revoked in NextCode Cloud, reconnect it with `nextcode auth device`. Keep the local
+`device.json` file private; it contains the device credential.
 
 ## Adaptive memory
 
