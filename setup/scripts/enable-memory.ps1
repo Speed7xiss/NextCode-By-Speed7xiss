@@ -134,8 +134,8 @@ if ($arrayStart -ge 0) {
   }
 } else {
   $rootEnd = Find-RootClose $raw
-  $before = $raw.Substring(0, $rootEnd)
-  $hasContent = $before -match '(?s)\{\s*[^}\s]'
+  $firstContent = Skip-Trivia $raw 1
+  $hasContent = $firstContent -lt $rootEnd
   $separator = if ($hasContent) { ',' } else { '' }
   $nl = [Environment]::NewLine
   $addition = $nl + '  "plugins": ["' + $plugin + '"]' + $nl
