@@ -30,10 +30,11 @@ Implementação em `scripts\`:
 | Arquivo | Função |
 |---|---|
 | `install.ps1` | installer completo da comunidade |
-| `setup.ps1` | CLI global + AGENTS.md + Skills + SubAgents |
+| `setup.ps1` | CLI global + AGENTS.md + Skills + SubAgents; validação e cópia recursiva |
 | `doctor.ps1` | diagnóstico e correção de reset/proxy/API |
 | `autoupdate.ps1` | updater por manifesto com hash e rollback |
 | `select-nextcode-model.ps1` | default `opencode/*-free` |
+| `validate-agents.ps1` | valida frontmatter, IDs, corpos e sincronização do payload |
 | `local-model.ps1` | IA local opcional (llama.cpp, sem Ollama) |
 
 Logs e rollback: `backup\autoupdate.log`, `backup\opencode-cli-<versao>.exe`,
