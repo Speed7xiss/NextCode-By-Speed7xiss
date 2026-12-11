@@ -38,7 +38,7 @@ export default Runtime.handler(Commands.commands.auth.commands.device, () =>
           signal: AbortSignal.timeout(15_000),
         })
         if (!response.ok) throw new Error("Could not start NextCode device authorization.")
-        return await response.json() as { device_code: string; user_code: string; verification_uri: string; interval: number }
+        return await response.json() as { device_code: string; user_code: string; verification_uri: string; expires_in: number; interval: number }
       },
       catch: error => error,
     })
@@ -62,7 +62,7 @@ export default Runtime.handler(Commands.commands.auth.commands.device, () =>
           } catch {
             return undefined
           }
-          const data = await response.json() as { access_token?: string; error?: string }
+          const data = await response.json() as { access_token?: string; token_type?: string; error?: string }
           if (response.status === 428 && data.error === "authorization_pending") return undefined
           if (response.status === 429 || response.status >= 500) return undefined
           if (!response.ok) throw new Error(data.error || "Device authorization failed.")
