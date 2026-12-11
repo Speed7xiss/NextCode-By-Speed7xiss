@@ -124,6 +124,14 @@ mkdir "%OUT%"
 xcopy "dist\desktop\app\*" "%OUT%\" /E /I /H /Y >nul
 if errorlevel 1 goto fail
 
+rem Ship the CLI engine as its own executable, sharing the same runtime and user data.
+if not exist "%OUT%\resources\opencode-cli.exe" (
+  echo The bundled CLI engine is missing from the desktop package.
+  goto fail
+)
+copy /Y "%OUT%\resources\opencode-cli.exe" "%OUT%\nextcode.exe" >nul
+if errorlevel 1 goto fail
+
 echo.
 echo Done. NextCode is in "%OUT%":
 for %%f in ("%OUT%\*.exe") do echo   %%~nxf
