@@ -195,32 +195,25 @@ export default function Home() {
 
         <div className="page-content" id="overview">
           <section className="hero-panel">
-            <div className="hero-grid" />
-            <div className="hero-orb hero-orb-one" /><div className="hero-orb hero-orb-two" />
-            <div className="hero-content">
-              <div className="welcome-line"><span className="welcome-dot" /> ECOSSISTEMA NEXT PROJECTS <span className="hero-version">CLOUD WORKSPACE</span></div>
-              <h1>Ideias grandes.<br /><span>Projetos em movimento.</span></h1>
-              <p>Seu espaço para criar, organizar e levar projetos mais longe — em qualquer dispositivo.</p>
+            <div className="hero-editorial">
+              <div className="welcome-line"><span className="welcome-dot" /> NEXT PROJECTS <span className="hero-version">/ CLOUD WORKSPACE</span></div>
+              <h1>O lugar onde<br /><span>suas ideias viram produto.</span></h1>
+              <p>Um ambiente para organizar projetos, conectar seus dispositivos e construir em comunidade.</p>
               <div className="hero-actions">
-                <a className="button-primary" href={account ? "#projects" : "/api/v1/auth/discord"}>{account ? "Abrir meus projetos" : "Começar com Discord"} <span>↗</span></a>
+                <a className="button-primary" href={account ? "#projects" : "/api/v1/auth/discord"}>{account ? "Ver meus projetos" : "Entrar com Discord"} <span>↗</span></a>
                 <a className="button-secondary" href={DISCORD_INVITE} target="_blank" rel="noreferrer">Conhecer a comunidade</a>
               </div>
-              <div className="hero-proof"><span className="proof-avatars"><i>N</i><i>P</i><i>+</i></span><span>Construindo junto com a <b>Next Projects</b></span><span className="proof-divider" /><span className="proof-status"><i /> Cloud ativa</span></div>
+              <div className="hero-proof"><span className="proof-status"><i /> {health === "online" ? "Serviços operacionais" : health === "checking" ? "Verificando serviços" : "Serviços indisponíveis"}</span><span className="proof-divider" /><span>Um projeto da <b>Next Projects</b></span></div>
             </div>
-            <div className="hero-product-card" aria-label="Prévia do workspace NextCode">
-              <div className="product-card-top"><span className="window-dots"><i /><i /><i /></span><span>nextcode / workspace</span><span className="product-live"><i /> LIVE</span></div>
-              <div className="product-card-body">
-                <div className="product-sidebar"><b>NC</b><i className="selected">⌂</i><i>▦</i><i>⌘</i><i>⚙</i></div>
-                <div className="product-main">
-                  <div className="product-greeting"><small>WORKSPACE / OVERVIEW</small><b>Seu próximo projeto.</b></div>
-                  <div className="product-stat-row"><div><small>PROJETOS</small><b>{account ? projects.length.toString().padStart(2, "0") : "—"}</b></div><div><small>STATUS</small><b className="product-status">● Online</b></div></div>
-                  <div className="product-project"><span className="project-mini-icon">⌘</span><span><b>{projects[0]?.name || "Seu próximo projeto"}</b><small>{projects[0] ? "Atualizado recentemente" : "Comece algo incrível"}</small></span><i>↗</i></div>
-                  <div className="product-bars"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
-                </div>
-              </div>
-              <div className="product-card-footer"><span><i /> Sincronização pronta</span><span>01 / 03</span></div>
-            </div>
-            <div className="hero-bottom-label">BUILD WHAT MATTERS <span>✳</span></div>
+            <aside className="hero-index">
+              <span className="hero-index-kicker">NEXTCODE CLOUD / 001</span>
+              <div className="hero-index-rule" />
+              <div className="hero-index-row"><span>01</span><b>Projetos</b><small>{account ? String(projects.length).padStart(2, "0") : "—"}</small></div>
+              <div className="hero-index-row"><span>02</span><b>Comunidade</b><small>Discord</small></div>
+              <div className="hero-index-row"><span>03</span><b>Dispositivos</b><small>Desktop / CLI</small></div>
+              <div className="hero-index-foot"><span>BUILD WITH INTENT</span><span>NP®</span></div>
+            </aside>
+            <span className="hero-bottom-label">NEXT PROJECTS <span>—</span> EST. 2026</span>
           </section>
 
           {!account && <section className="signin-banner">
