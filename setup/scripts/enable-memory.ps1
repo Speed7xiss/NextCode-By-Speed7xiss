@@ -128,8 +128,146 @@ if ($arrayStart -ge 0) {
   $arrayEnd = Find-ArrayClose $raw $arrayStart
   $arrayText = $raw.Substring($arrayStart, $arrayEnd - $arrayStart + 1)
   if ($arrayText -notmatch [regex]::Escape($plugin)) {
-    $inside = $raw.Substring($arrayStart + 1, $arrayEnd - $arrayStart - 1).Trim()
-    $addition = if ($inside.Length -eq 0) { '"' + $plugin + '"' } else { ', "' + $plugin + '"' }
+    $insideRaw = $raw.Substring($arrayStart + 1, $arrayEnd - $arrayStart - 1)
+    $firstItem = Skip-Trivia $raw ($arrayStart + 1)
+    $emptyArray = $firstItem -ge $arrayEnd
+    $hasTrailingComma = $insideRaw -match ',\s*(?:(?://[^\r\n]*)|(?:/\*.*?\*/\s*))*
+  }
+} else {
+  $rootEnd = Find-RootClose $raw
+  $firstContent = Skip-Trivia $raw 1
+  $hasContent = $firstContent -lt $rootEnd
+  $hasTrailingComma = $before -match ',\s*(?:(?://[^\r\n]*)|(?:/\*.*?\*/\s*))*
+  $nl = [Environment]::NewLine
+  $addition = $nl + '  "plugins": ["' + $plugin + '"]' + $nl
+  $raw = $raw.Insert($rootEnd, $separator + $addition)
+}
+
+if (Test-Path -LiteralPath $configPath) {
+  Copy-Item -LiteralPath $configPath -Destination ($configPath + '.nextcode-backup') -Force
+}
+[System.IO.File]::WriteAllText($configPath, $raw, (New-Object System.Text.UTF8Encoding($false)))
+
+# Auto-capture follows the provider/model selected in the user's OpenCode config.
+$modelId = 'nemotron-3.5-super-vl-free'
+$providerId = 'opencode'
+$modelMatch = [regex]::Match($raw, '"model"\s*:\s*"([^"]+)"')
+if ($modelMatch.Success -and $modelMatch.Groups[1].Value.Contains('/')) {
+  $parts = $modelMatch.Groups[1].Value.Split('/', 2)
+  $providerId = $parts[0]
+  $modelId = $parts[1]
+}
+$memoryConfig = [ordered]@{
+  storagePath = '~/.opencode-mem/data'
+  autoCaptureEnabled = $true
+  autoCaptureIdleDelayMs = 10000
+  injectProfile = $true
+  opencodeProvider = $providerId
+  opencodeModel = $modelId
+  webServerEnabled = $true
+  webServerHost = '127.0.0.1'
+  webServerPort = 4747
+  databaseEncryptionEnabled = $true
+}
+$memoryPath = Join-Path $ConfigDir 'opencode-mem.jsonc'
+$memoryJson = $memoryConfig | ConvertTo-Json -Depth 10
+[System.IO.File]::WriteAllText($memoryPath, "$memoryJson" + [Environment]::NewLine, (New-Object System.Text.UTF8Encoding($false)))
+
+Write-Host '[ok] opencode-mem@3 registered in the global OpenCode config.' -ForegroundColor Green
+Write-Host '[ok] Adaptive memory config saved to opencode-mem.jsonc.' -ForegroundColor Green
+Write-Host '[info] First start downloads the local embedding model; memory data stays under ~/.opencode-mem/data.' -ForegroundColor Cyan
+Write-Host '[info] Memory web UI is bound to 127.0.0.1:4747 only.' -ForegroundColor Cyan
+
+    $addition = if ($emptyArray -or $hasTrailingComma) { '"' + $plugin + '"' } else { ', "' + $plugin + '"' }
+    $raw = $raw.Insert($arrayEnd, $addition)
+  }
+} else {
+  $rootEnd = Find-RootClose $raw
+  $firstContent = Skip-Trivia $raw 1
+  $hasContent = $firstContent -lt $rootEnd
+  $separator = if ($hasContent) { ',' } else { '' }
+  $nl = [Environment]::NewLine
+  $addition = $nl + '  "plugins": ["' + $plugin + '"]' + $nl
+  $raw = $raw.Insert($rootEnd, $separator + $addition)
+}
+
+if (Test-Path -LiteralPath $configPath) {
+  Copy-Item -LiteralPath $configPath -Destination ($configPath + '.nextcode-backup') -Force
+}
+[System.IO.File]::WriteAllText($configPath, $raw, (New-Object System.Text.UTF8Encoding($false)))
+
+# Auto-capture follows the provider/model selected in the user's OpenCode config.
+$modelId = 'nemotron-3.5-super-vl-free'
+$providerId = 'opencode'
+$modelMatch = [regex]::Match($raw, '"model"\s*:\s*"([^"]+)"')
+if ($modelMatch.Success -and $modelMatch.Groups[1].Value.Contains('/')) {
+  $parts = $modelMatch.Groups[1].Value.Split('/', 2)
+  $providerId = $parts[0]
+  $modelId = $parts[1]
+}
+$memoryConfig = [ordered]@{
+  storagePath = '~/.opencode-mem/data'
+  autoCaptureEnabled = $true
+  autoCaptureIdleDelayMs = 10000
+  injectProfile = $true
+  opencodeProvider = $providerId
+  opencodeModel = $modelId
+  webServerEnabled = $true
+  webServerHost = '127.0.0.1'
+  webServerPort = 4747
+  databaseEncryptionEnabled = $true
+}
+$memoryPath = Join-Path $ConfigDir 'opencode-mem.jsonc'
+$memoryJson = $memoryConfig | ConvertTo-Json -Depth 10
+[System.IO.File]::WriteAllText($memoryPath, "$memoryJson" + [Environment]::NewLine, (New-Object System.Text.UTF8Encoding($false)))
+
+Write-Host '[ok] opencode-mem@3 registered in the global OpenCode config.' -ForegroundColor Green
+Write-Host '[ok] Adaptive memory config saved to opencode-mem.jsonc.' -ForegroundColor Green
+Write-Host '[info] First start downloads the local embedding model; memory data stays under ~/.opencode-mem/data.' -ForegroundColor Cyan
+Write-Host '[info] Memory web UI is bound to 127.0.0.1:4747 only.' -ForegroundColor Cyan
+
+  $separator = if ($hasContent -and -not $hasTrailingComma) { ',' } else { '' }
+  $nl = [Environment]::NewLine
+  $addition = $nl + '  "plugins": ["' + $plugin + '"]' + $nl
+  $raw = $raw.Insert($rootEnd, $separator + $addition)
+}
+
+if (Test-Path -LiteralPath $configPath) {
+  Copy-Item -LiteralPath $configPath -Destination ($configPath + '.nextcode-backup') -Force
+}
+[System.IO.File]::WriteAllText($configPath, $raw, (New-Object System.Text.UTF8Encoding($false)))
+
+# Auto-capture follows the provider/model selected in the user's OpenCode config.
+$modelId = 'nemotron-3.5-super-vl-free'
+$providerId = 'opencode'
+$modelMatch = [regex]::Match($raw, '"model"\s*:\s*"([^"]+)"')
+if ($modelMatch.Success -and $modelMatch.Groups[1].Value.Contains('/')) {
+  $parts = $modelMatch.Groups[1].Value.Split('/', 2)
+  $providerId = $parts[0]
+  $modelId = $parts[1]
+}
+$memoryConfig = [ordered]@{
+  storagePath = '~/.opencode-mem/data'
+  autoCaptureEnabled = $true
+  autoCaptureIdleDelayMs = 10000
+  injectProfile = $true
+  opencodeProvider = $providerId
+  opencodeModel = $modelId
+  webServerEnabled = $true
+  webServerHost = '127.0.0.1'
+  webServerPort = 4747
+  databaseEncryptionEnabled = $true
+}
+$memoryPath = Join-Path $ConfigDir 'opencode-mem.jsonc'
+$memoryJson = $memoryConfig | ConvertTo-Json -Depth 10
+[System.IO.File]::WriteAllText($memoryPath, "$memoryJson" + [Environment]::NewLine, (New-Object System.Text.UTF8Encoding($false)))
+
+Write-Host '[ok] opencode-mem@3 registered in the global OpenCode config.' -ForegroundColor Green
+Write-Host '[ok] Adaptive memory config saved to opencode-mem.jsonc.' -ForegroundColor Green
+Write-Host '[info] First start downloads the local embedding model; memory data stays under ~/.opencode-mem/data.' -ForegroundColor Cyan
+Write-Host '[info] Memory web UI is bound to 127.0.0.1:4747 only.' -ForegroundColor Cyan
+
+    $addition = if ($emptyArray -or $hasTrailingComma) { '"' + $plugin + '"' } else { ', "' + $plugin + '"' }
     $raw = $raw.Insert($arrayEnd, $addition)
   }
 } else {
