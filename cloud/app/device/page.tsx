@@ -29,7 +29,7 @@ export default function DeviceAuthorizationPage() {
 
   return <main style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: 24, background: "#090b10", color: "#f5f6f8", fontFamily: "system-ui" }}>
     <section style={{ width: "100%", maxWidth: 420, padding: 28, border: "1px solid #252a35", borderRadius: 18, background: "#11151d" }}>
-      <div style={{ color: "#9da8bb", fontSize: 13, letterSpacing: 2, textTransform: "uppercase" }}>NextCode Cloud</div>\n      <p style={{ marginTop: 10 }}><a href="/api/v1/auth/discord" style={{ color: "#a9c6ff" }}>Sign in with Discord</a></p>
+      <div style={{ color: "#9da8bb", fontSize: 13, letterSpacing: 2, textTransform: "uppercase" }}>NextCode Cloud</div>\n      <p style={{ marginTop: 10 }}><a href="/api/v1/auth/discord" target="_blank" rel="noreferrer" style={{ color: "#a9c6ff" }}>Sign in with Discord</a></p>
       <h1 style={{ fontSize: 26, margin: "12px 0" }}>Authorize a device</h1>
       <p style={{ color: "#aab3c2", lineHeight: 1.6 }}>Enter the code displayed by NextCode Desktop or CLI. Make sure you are signed in with the Discord account you want to use.</p>
       <form onSubmit={approve}>
