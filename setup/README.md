@@ -30,7 +30,7 @@ Implementação em `scripts\`:
 | Arquivo | Função |
 |---|---|
 | `install.ps1` | installer completo da comunidade |
-| `setup.ps1` | CLI global + AGENTS.md + Skills + SubAgents; validação e cópia recursiva |
+| `setup.ps1` | instala `nextcode.exe` e o alias compatível `opencode.exe` a partir do mesmo engine; AGENTS.md + Skills + SubAgents |
 | `doctor.ps1` | diagnóstico e correção de reset/proxy/API |
 | `autoupdate.ps1` | updater por manifesto com hash e rollback |
 | `select-nextcode-model.ps1` | default `opencode/*-free` |
