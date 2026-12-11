@@ -37,7 +37,7 @@ interno — não precisa abrir.
 |---|---|
 | `1 - INSTALAR.bat` | instalação completa, uma vez |
 | `2 - ATUALIZAR.bat` | baixa a versão nova, valida o hash e troca o engine |
-| `3 - DIAGNOSTICO.bat` | verifica reset, WARP, proxy, MITM e API; aplica correções seguras |
+| `3 - DIAGNOSTICO.bat` | verifica conectividade, proxy, certificados e API; aplica correções suportadas |
 | `4 - MODELO LOCAL.bat` | opcional: instala IA local com llama.cpp (sem Ollama) |
 
 Para só consultar a versão sem baixar nada:
@@ -88,9 +88,6 @@ Logs e backup ficam em `backup\`:
 
 ## Erros comuns
 
-- `ECONNREFUSED` no Updates: WARP estava em modo `doh` em vez de `proxy`.
-  `3 - DIAGNOSTICO.bat` troca para proxy na porta 40000.
-- `CF_HAPPY_EYEBALLS_MITM_FAILURE`: certificado do WARP não confiável.
-  Instale o certificado do Cloudflare WARP na raiz confiável do Windows.
-- reset não troca o IP: o Cloudflare limitou os registros. O script tenta
-  algumas vezes e usa Tor; instale o Tor Browser se quiser esse fallback.
+- `ECONNREFUSED` no Updates: verifique se o serviço local de proxy está ativo e se a porta configurada corresponde à configuração do cliente.
+- `CF_HAPPY_EYEBALLS_MITM_FAILURE`: verifique a configuração de certificados e a documentação oficial do provedor de rede antes de alterar o armazenamento de certificados do Windows.
+- Problemas de conectividade: rode `3 - DIAGNOSTICO.bat`, revise o relatório e consulte a documentação do provedor/rede. Os limites e controles de acesso dos serviços de terceiros continuam valendo.
