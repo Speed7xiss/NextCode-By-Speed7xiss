@@ -44,12 +44,17 @@ const commandOffset =
     : 1
 const args = rawArgs.slice(commandOffset)
 const command = args[0]
+
+if (command === "upgrade" || command === "update") {
+  process.stderr.write("The built-in OpenCode updater is disabled in NextCode. Run update.bat from the NextCode source folder to update the engine safely.\\n")
+  process.exit(1)
+}
 const skipCloudAuth =
   args.includes("--help") ||
   args.includes("-h") ||
   args.includes("--version") ||
   args.includes("-v") ||
-  ["upgrade", "update", "uninstall"].includes(command ?? "") ||
+  ["uninstall"].includes(command ?? "") ||
   (command === "auth" && args[1] === "device") ||
   (command === "service" && ["stop", "status"].includes(args[1] ?? ""))
 
