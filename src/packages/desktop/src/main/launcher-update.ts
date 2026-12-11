@@ -15,7 +15,7 @@ import { getMainWindows } from "./windows"
 const run = promisify(execFile)
 
 // The release feed of this fork. Names are constants so a changed release layout is a one-line fix.
-const RELEASES = "https://api.github.com/repos/NextCoder-afk/NextCode-/releases/latest"
+const RELEASES = "https://api.github.com/repos/Speed7xiss/NextCode-By-Speed7xiss/releases/latest"
 
 const ASSET = "nextcode-launcher-win-x64.zip"
 
