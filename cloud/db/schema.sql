@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS discord_bot_connections (
   profile_id uuid NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   bot_user_id text,
   bot_username text,
+  token_hint text NOT NULL,
   encrypted_token bytea NOT NULL,
   token_nonce bytea NOT NULL,
   guild_id text NOT NULL,
