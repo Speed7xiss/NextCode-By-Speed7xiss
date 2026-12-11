@@ -88,8 +88,13 @@ function Download-Verified([string]$url, [string]$expected, [string]$destination
 }
 
 function Stop-App {
+  $roots = @($root, (Join-Path $env:LOCALAPPDATA 'NextCode\bin'))
   Get-CimInstance Win32_Process |
-    Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase) -and $_.Name -like '*.exe' } |
+    Where-Object {
+      $process = $_
+      $process.ExecutablePath -and $process.Name -like '*.exe' -and
+        @($roots | Where-Object { $process.ExecutablePath.StartsWith($_, [System.StringComparison]::OrdinalIgnoreCase) }).Count -gt 0
+    } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
   Start-Sleep -Milliseconds 800
 }
@@ -120,27 +125,50 @@ Log 'downloading engine...'
 $hash = Download-Verified $manifest.engine.url $manifest.engine.sha256 $newEngine
 Log "engine verified sha256=$hash"
 
-$oldEngine = Join-Path $backup ('opencode-cli-' + $current + '.exe')
-New-Item -ItemType Directory -Path (Split-Path -Parent $engine) -Force | Out-Null
-if (Test-Path -LiteralPath $engine) { Copy-Item -LiteralPath $engine -Destination $oldEngine -Force }
+$cliBin = Join-Path $env:LOCALAPPDATA 'NextCode\bin'
+$targetPairs = @(
+  [pscustomobject]@{ Engine = $engine; Version = $versionFile },
+  [pscustomobject]@{ Engine = (Join-Path $root 'build\nextcode.exe'); Version = (Join-Path $root 'build\nextcode.version') },
+  [pscustomobject]@{ Engine = (Join-Path $cliBin 'opencode.exe'); Version = (Join-Path $cliBin 'opencode.version') },
+  [pscustomobject]@{ Engine = (Join-Path $cliBin 'nextcode.exe'); Version = (Join-Path $cliBin 'nextcode.version') }
+) | Where-Object { Test-Path -LiteralPath $_.Engine }
+
+if ($targetPairs.Count -eq 0) { throw 'No installed NextCode engine was found.' }
+
+$backups = @()
+foreach ($item in $targetPairs) {
+  $old = Join-Path $backup (([System.IO.Path]::GetFileNameWithoutExtension($item.Engine)) + '-' + $current + '.exe')
+  $hadVersion = Test-Path -LiteralPath $item.Version
+  Copy-Item -LiteralPath $item.Engine -Destination $old -Force
+  $backups += [pscustomobject]@{ Engine = $item.Engine; Version = $item.Version; Backup = $old; HadVersion = $hadVersion }
+}
 
 try {
   Stop-App
-  Copy-Item -LiteralPath $newEngine -Destination $engine -Force
-  [System.IO.File]::WriteAllText($versionFile, $target, (New-Object System.Text.UTF8Encoding($false)))
+  foreach ($item in $targetPairs) {
+    Copy-Item -LiteralPath $newEngine -Destination $item.Engine -Force
+    [System.IO.File]::WriteAllText($item.Version, $target, (New-Object System.Text.UTF8Encoding($false)))
+  }
   $state = [ordered]@{
     version = $target
     previous = $current
     applied_at = (Get-Date).ToUniversalTime().ToString('o')
     sha256 = $hash
     api = $api
+    updated_files = @($targetPairs | ForEach-Object { $_.Engine })
   }
   $state | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $stateFile -Encoding UTF8
-  Log "engine updated to $target"
+  Log "engine updated to $target in $($targetPairs.Count) locations"
 } catch {
-  if (Test-Path -LiteralPath $oldEngine) { Copy-Item -LiteralPath $oldEngine -Destination $engine -Force }
-  if (Test-Path -LiteralPath (Split-Path -Parent $versionFile)) {
-    [System.IO.File]::WriteAllText($versionFile, $current, (New-Object System.Text.UTF8Encoding($false)))
+  foreach ($item in $backups) {
+    if (Test-Path -LiteralPath $item.Backup) {
+      Copy-Item -LiteralPath $item.Backup -Destination $item.Engine -Force
+    }
+    if ($item.HadVersion) {
+      [System.IO.File]::WriteAllText($item.Version, $current, (New-Object System.Text.UTF8Encoding($false)))
+    } else {
+      Remove-Item -LiteralPath $item.Version -Force -ErrorAction SilentlyContinue
+    }
   }
   Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
   throw "update failed and rolled back: $($_.Exception.Message)"
