@@ -6,6 +6,7 @@
 | [Mapa do projeto](PROJECT_MAP.md) | Onde encontrar e alterar cada parte |
 | [Desenvolvimento](DEVELOPMENT.md) | Ferramentas, instalação, comandos e verificações |
 | [Funcionalidades](FEATURES.md) | Estado conhecido das áreas do produto |
+| [Checklist de publicação](RELEASE_CHECKLIST.md) | Verificações antes de divulgar uma release |
 | [Plataforma remota](remote-platform-architecture.md) | Arquitetura proposta para contas, dispositivos e tarefas |
 | [Contrato da API remota](remote-platform-api.md) | Rotas e payloads planejados/implementados |
 
