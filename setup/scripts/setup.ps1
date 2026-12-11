@@ -19,7 +19,7 @@ $TargetExe = Join-Path $BinDir 'opencode.exe'
 $TargetVer = Join-Path $BinDir 'opencode.version'
 
 function Write-Step([int]$number, [string]$text) {
-  Write-Host "[$number/6] $text"
+  Write-Host "[$number/7] $text"
 }
 
 function Add-Manifest([string]$path) {
@@ -36,6 +36,16 @@ function Copy-Tracked([string]$from, [string]$to) {
 if (-not (Test-Path -LiteralPath $Engine)) {
   throw "No engine at $Engine. Run build.bat first, then run setup.bat."
 }
+if (-not (Test-Path -LiteralPath $SkillsSrc -PathType Container)) {
+  throw "Skills source directory is missing: $SkillsSrc"
+}
+if (-not (Test-Path -LiteralPath $AgentsSrc -PathType Container)) {
+  throw "SubAgents source directory is missing: $AgentsSrc"
+}
+
+Write-Step 3 'Validating Skills and SubAgents'
+& (Join-Path $PSScriptRoot 'validate-agents.ps1') -Root $Root
+if ($LASTEXITCODE -ne 0) { throw 'Skills/SubAgents validation failed; nothing was installed.' }
 
 New-Item -ItemType Directory -Path $StateDir, $BinDir, $ConfigDir -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $ConfigDir 'agent') -Force | Out-Null
@@ -73,27 +83,44 @@ if ($entries -notcontains $BinDir) {
 }
 $env:Path = "$BinDir;$env:Path"
 
-Write-Step 3 'Installing AGENTS.md'
+Write-Step 4 'Installing AGENTS.md'
 Copy-Tracked (Join-Path $Root 'AGENTS.md') (Join-Path $ConfigDir 'AGENTS.md')
 Write-Host '      global instructions installed'
 
-Write-Step 4 'Installing subagents'
+Write-Step 5 'Installing subagents'
 $agentsOut = Join-Path $ConfigDir 'agent'
-Get-ChildItem -LiteralPath $AgentsSrc -Filter '*.md' -File | Where-Object { $_.Name -ne 'README.md' } | ForEach-Object {
-  Copy-Tracked $_.FullName (Join-Path $agentsOut $_.Name)
-  Write-Host "      subagent $($_.Name)"
+$agentFiles = Get-ChildItem -LiteralPath $AgentsSrc -Filter '*.md' -File -Recurse |
+  Where-Object { $_.Name -ne 'README.md' }
+foreach ($file in $agentFiles) {
+  $relative = $file.FullName.Substring($AgentsSrc.Length).TrimStart('\','/')
+  $destination = Join-Path $agentsOut $relative
+  New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
+  Copy-Tracked $file.FullName $destination
+  if ((Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash -ne
+      (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash) {
+    throw "SubAgent copy verification failed: $relative"
+  }
+  Write-Host "      subagent $relative"
 }
 
-Write-Step 5 'Registering the skills directory'
+Write-Step 6 'Registering the skills directory'
 # Skills live in the global config, not beside the build: a moved or deleted build folder must not
 # break skill discovery after the app has been installed.
 $SkillsOut = Join-Path $ConfigDir 'skills'
 New-Item -ItemType Directory -Path $SkillsOut -Force | Out-Null
 Get-ChildItem -LiteralPath $SkillsSrc -Directory | ForEach-Object {
-  $destination = Join-Path $SkillsOut $_.Name
-  New-Item -ItemType Directory -Path $destination -Force | Out-Null
-  Get-ChildItem -LiteralPath $_.FullName -File | ForEach-Object {
-    Copy-Tracked $_.FullName (Join-Path $destination $_.Name)
+  $sourceDirectory = $_.FullName
+  $destinationDirectory = Join-Path $SkillsOut $_.Name
+  New-Item -ItemType Directory -Path $destinationDirectory -Force | Out-Null
+  Get-ChildItem -LiteralPath $sourceDirectory -File -Recurse | ForEach-Object {
+    $relative = $_.FullName.Substring($sourceDirectory.Length).TrimStart('\','/')
+    $destination = Join-Path $destinationDirectory $relative
+    New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
+    Copy-Tracked $_.FullName $destination
+    if ((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash -ne
+        (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash) {
+      throw "Skill resource copy verification failed: $relative"
+    }
   }
 }
 $skillsRoot = ($SkillsOut -replace '\\', '/')
@@ -140,7 +167,7 @@ if ($null -ne $configObject) {
   Write-Host '      opencode.json updated'
 }
 
-Write-Step 6 'Verifying'
+Write-Step 7 'Verifying'
 $reported = & $TargetExe --version 2>&1
 if ($LASTEXITCODE -ne 0) {
   throw "The installed CLI failed its version check: $reported"
