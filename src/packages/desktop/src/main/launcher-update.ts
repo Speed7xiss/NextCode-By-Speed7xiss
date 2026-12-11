@@ -169,7 +169,12 @@ async function check() {
       assets.find((item) => /\.zip$/i.test(item.name) && /win/i.test(item.name) && /x64|64/i.test(item.name)) ??
       assets.find((item) => /\.zip$/i.test(item.name))
 
-    if (!zipAsset) throw new Error("the release has no .zip launcher asset")
+    if (!zipAsset) {
+      // Engine-only releases do not contain a Desktop bundle. They are valid releases,
+      // not a launcher failure; wait for a release that includes the signed ZIP asset.
+      publish({ status: "idle", version: app.getVersion() })
+      return status
+    }
 
     publish({ status: "downloading", version: version(latest) })
 
