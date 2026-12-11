@@ -2,6 +2,7 @@
 
 | Documento | Conteúdo |
 |---|---|
+| [Engine source](../src/README.md) | Pacotes e desenvolvimento do monorepo |
 | [Arquitetura](ARCHITECTURE.md) | Componentes, responsabilidades e fluxo de dados |
 | [Mapa do projeto](PROJECT_MAP.md) | Onde encontrar e alterar cada parte |
 | [Desenvolvimento](DEVELOPMENT.md) | Ferramentas, instalação, comandos e verificações |
