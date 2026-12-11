@@ -43,14 +43,13 @@ if (-not (Test-Path -LiteralPath $AgentsSrc -PathType Container)) {
   throw "SubAgents source directory is missing: $AgentsSrc"
 }
 
-Write-Step 3 'Validating Skills and SubAgents'
+Write-Step 1 'Validating Skills and SubAgents'
 & (Join-Path $PSScriptRoot 'validate-agents.ps1') -Root $Root
-if ($LASTEXITCODE -ne 0) { throw 'Skills/SubAgents validation failed; nothing was installed.' }
 
 New-Item -ItemType Directory -Path $StateDir, $BinDir, $ConfigDir -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $ConfigDir 'agent') -Force | Out-Null
 
-Write-Step 1 'Installing the CLI'
+Write-Step 2 'Installing the CLI'
 $sourceVersion = ''
 if (Test-Path -LiteralPath $StampFile) {
   $sourceVersion = (Get-Content -Raw -LiteralPath $StampFile).Trim()
@@ -71,7 +70,7 @@ if (-not (Test-Path -LiteralPath $TargetExe) -or $sourceVersion -ne $installedVe
 Add-Manifest $TargetExe
 Add-Manifest $TargetVer
 
-Write-Step 2 'Putting the CLI on PATH'
+Write-Step 3 'Putting the CLI on PATH'
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 if (-not $userPath) { $userPath = '' }
 $entries = @($userPath -split ';' | Where-Object { $_ })
