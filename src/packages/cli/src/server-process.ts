@@ -70,7 +70,19 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
   return yield* Effect.scoped(
     Effect.gen(function* () {
       const foreground = options.mode === "default"
-      yield* Effect.tryPromise({ try: verifyNextCodeCloudDevice, catch: (error) => error instanceof Error ? error : new Error(String(error)) })
+      const serviceOptions = options.mode === "service" ? yield* ServiceConfig.options() : undefined
+      const config = options.mode === "service" ? yield* ServiceConfig.read() : {}
+      const hostname = options.hostname ?? config.hostname ?? "127.0.0.1"
+      const port = options.port ?? config.port ?? (options.mode === "service" ? ServiceConfig.defaultPort() : undefined)
+      const findIncumbent =
+        serviceOptions !== undefined && port !== undefined
+          ? Service.incumbent({ ...serviceOptions, url: serviceURL(hostname, port) })
+          : undefined
+      yield* Effect.tryPromise({
+        try: verifyNextCodeCloudDevice,
+        catch: (error) => error instanceof Error ? error : new Error(String(error)),
+      })
+      if (findIncumbent !== undefined && (yield* findIncumbent) !== undefined) return
       // When no engine is serving, folds the other release channels' sessions into this process's database and
       // consumes a queued usage reset marker. Both must finish before the server opens the file.
       const database = databasePath(global.data)
