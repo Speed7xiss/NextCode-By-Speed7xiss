@@ -284,7 +284,9 @@ const make = Effect.gen(function* () {
           core
             ? "https://formulae.brew.sh/api/formula/opencode.json"
             : apiOverride
-              ? `${apiOverride.replace(/\/$/, "")}/api/version`
+              ? apiOverride.endsWith(".json")
+                ? apiOverride
+                : `${apiOverride.replace(/\/$/, "")}/api/version`
               : `https://opencode.ai/update/api/${encodeURIComponent(channel)}/${encodeURIComponent(OPENCODE_ARTIFACT)}/${distribution}?current=${encodeURIComponent(OPENCODE_VERSION)}`,
           {
             signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
@@ -308,7 +310,7 @@ const make = Effect.gen(function* () {
           retry: "Try again in a few minutes.",
         }),
       )
-    const data: { version?: string; metadata?: { package?: string }; versions?: { stable?: string } } =
+    const data: { version?: string; metadata?: { package?: string }; versions?: { stable?: string }; engine?: { url?: string; sha256?: string } } =
       yield* Effect.tryPromise({
         try: () => response.json(),
         catch: (cause) =>
@@ -322,7 +324,7 @@ const make = Effect.gen(function* () {
           ),
       })
     const version = core ? data.versions?.stable : data.version
-    const packageName = core ? "opencode" : data.metadata?.package
+    const packageName = core ? "opencode" : data.metadata?.package ?? (apiOverride ? "nextcode-engine" : undefined)
     if (!version || !packageName)
       return yield* Effect.fail(
         new UpgradeError({
@@ -427,6 +429,8 @@ const make = Effect.gen(function* () {
   }
 
   const upgrade = Effect.fnUntraced(function* (method: Method, input: string) {
+    if (process.env.NEXTCODE_UPDATE_API)
+      return yield* Effect.fail(new Error("Use autoupdate.bat from the NextCode source folder to update the engine."))
     if (!parseReleaseVersion(input)) return yield* Effect.fail(new Error(`Invalid version: ${input}`))
     const version = input.trim().replace(/^v/, "")
     const packageName =
@@ -579,6 +583,8 @@ const make = Effect.gen(function* () {
   })
 
   const apply = Effect.fn("cli.updater.apply")(function* (version: string) {
+    if (process.env.NEXTCODE_UPDATE_API)
+      return yield* Effect.fail(new Error("Use autoupdate.bat from the NextCode source folder to update the engine."))
     if (!(yield* install(version)))
       return yield* Effect.fail(
         new Error(
@@ -588,6 +594,12 @@ const make = Effect.gen(function* () {
   })
 
   const check = Effect.fn("cli.updater.check")(function* () {
+    if (process.env.NEXTCODE_UPDATE_API) {
+      return {
+        type: "unavailable" as const,
+        message: "NextCode engine updates are handled by autoupdate.bat. Run it from the NextCode source folder.",
+      }
+    }
     if (OPENCODE_LOCAL)
       return {
         type: "unavailable" as const,
@@ -614,6 +626,7 @@ const make = Effect.gen(function* () {
 
   const run = Effect.fn("cli.updater.run")(
     function* (onInstall: (version: string) => void = () => {}) {
+      if (process.env.NEXTCODE_UPDATE_API) return undefined
       const result = yield* inspect()
       if (!result) return undefined
       if (result.policy === "notify") return { type: "available" as const, version: result.version }
