@@ -18,6 +18,13 @@ $versionFile = Join-Path $root 'build\resources\opencode-cli.version'
 $engine = Join-Path $root 'build\resources\opencode-cli.exe'
 $stateFile = Join-Path $backup 'autoupdate-state.json'
 $configFile = Join-Path $root 'update-api.txt'
+$cliBin = Join-Path $env:LOCALAPPDATA 'NextCode\bin'
+$targetPairs = @(
+  [pscustomobject]@{ Engine = $engine; Version = $versionFile },
+  [pscustomobject]@{ Engine = (Join-Path $root 'build\nextcode.exe'); Version = (Join-Path $root 'build\nextcode.version') },
+  [pscustomobject]@{ Engine = (Join-Path $cliBin 'opencode.exe'); Version = (Join-Path $cliBin 'opencode.version') },
+  [pscustomobject]@{ Engine = (Join-Path $cliBin 'nextcode.exe'); Version = (Join-Path $cliBin 'nextcode.version') }
+) | Where-Object { Test-Path -LiteralPath $_.Engine }
 New-Item -ItemType Directory -Path $backup -Force | Out-Null
 
 function Log([string]$message) {
@@ -59,6 +66,15 @@ function Fetch-Manifest([string]$base) {
 function Local-Version {
   if (Test-Path -LiteralPath $versionFile) { return (Get-Content -Raw -LiteralPath $versionFile).Trim() }
   return '0.0.0'
+}
+
+function Targets-Current([string]$target) {
+  if ($targetPairs.Count -eq 0) { return $false }
+  foreach ($item in $targetPairs) {
+    if (-not (Test-Path -LiteralPath $item.Version)) { return $false }
+    if ((Get-Content -Raw -LiteralPath $item.Version).Trim() -ne $target) { return $false }
+  }
+  return $true
 }
 
 function Hash-File([string]$path) {
@@ -106,8 +122,8 @@ $target = $manifest.version
 
 Log "manifest $target (local $current) from $api"
 
-if (-not $Force -and $target -eq $current) {
-  Log 'already up to date.'
+if (-not $Force -and (Targets-Current $target)) {
+  Log 'all installed NextCode engine copies are already up to date.'
   exit 0
 }
 
@@ -124,14 +140,6 @@ $newEngine = Join-Path $stage 'opencode-cli.exe'
 Log 'downloading engine...'
 $hash = Download-Verified $manifest.engine.url $manifest.engine.sha256 $newEngine
 Log "engine verified sha256=$hash"
-
-$cliBin = Join-Path $env:LOCALAPPDATA 'NextCode\bin'
-$targetPairs = @(
-  [pscustomobject]@{ Engine = $engine; Version = $versionFile },
-  [pscustomobject]@{ Engine = (Join-Path $root 'build\nextcode.exe'); Version = (Join-Path $root 'build\nextcode.version') },
-  [pscustomobject]@{ Engine = (Join-Path $cliBin 'opencode.exe'); Version = (Join-Path $cliBin 'opencode.version') },
-  [pscustomobject]@{ Engine = (Join-Path $cliBin 'nextcode.exe'); Version = (Join-Path $cliBin 'nextcode.version') }
-) | Where-Object { Test-Path -LiteralPath $_.Engine }
 
 if ($targetPairs.Count -eq 0) { throw 'No installed NextCode engine was found.' }
 
