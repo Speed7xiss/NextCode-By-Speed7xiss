@@ -14,7 +14,6 @@ $ConfigDir = Join-Path $env:USERPROFILE '.config\opencode'
 $SkillsSrc = Join-Path $Root 'Skills'
 $AgentsSrc = Join-Path $Root 'SubAgents'
 $Manifest  = Join-Path $StateDir 'installed-files.txt'
-$ConfigBak = Join-Path $StateDir 'opencode.json.backup'
 $TargetExe = Join-Path $BinDir 'opencode.exe'
 $TargetVer = Join-Path $BinDir 'opencode.version'
 
@@ -122,49 +121,8 @@ Get-ChildItem -LiteralPath $SkillsSrc -Directory | ForEach-Object {
     }
   }
 }
-$skillsRoot = ($SkillsOut -replace '\\', '/')
-$configPath = Join-Path $ConfigDir 'opencode.json'
-$configObject = $null
-if (Test-Path -LiteralPath $configPath) {
-  if (-not (Test-Path -LiteralPath $ConfigBak)) {
-    Copy-Item -LiteralPath $configPath -Destination $ConfigBak -Force
-  }
-  try {
-    $configObject = Get-Content -Raw -LiteralPath $configPath | ConvertFrom-Json
-  } catch {
-    Write-Host '      config uses JSONC comments; registration skipped'
-  }
-} else {
-  $configObject = [ordered]@{ '$schema' = 'https://opencode.ai/config.json' }
-}
-
-if ($null -ne $configObject) {
-  $skillsDirectory = $skillsRoot
-  $registered = @()
-  $isDictionary = $configObject -is [System.Collections.IDictionary]
-  if ($isDictionary) {
-    if ($configObject.Contains('skills')) { $registered = @($configObject['skills']) }
-  } elseif ($configObject.PSObject.Properties['skills']) {
-    $registered = @($configObject.skills)
-  }
-  # Drop the old build-local registration so a moved build cannot point at a dead directory.
-  $registered = @($registered | Where-Object {
-    $entry = ($_ -replace '\\', '/')
-    $entry -notmatch '/Skills$' -and $entry -ne $skillsDirectory
-  })
-  if ($registered -notcontains $skillsDirectory) {
-    $registered += $skillsDirectory
-    if ($isDictionary) {
-      $configObject['skills'] = $registered
-    } else {
-      $configObject | Add-Member -NotePropertyName 'skills' -NotePropertyValue $registered -Force
-    }
-  }
-  $json = $configObject | ConvertTo-Json -Depth 30
-  [System.IO.File]::WriteAllText($configPath, "$json`n", (New-Object System.Text.UTF8Encoding($false)))
-  Add-Manifest $configPath
-  Write-Host '      opencode.json updated'
-}
+# The engine automatically discovers the global config's skills/ directory.
+# Do not rewrite opencode.json here: preserve user JSONC and custom settings.
 
 Write-Step 7 'Verifying'
 $reported = & $TargetExe --version 2>&1
