@@ -11,6 +11,24 @@ const credentialFile = join(homedir(), ".nextcode", "device.json")
 
 export default Runtime.handler(Commands.commands.auth.commands.device, () =>
   Effect.gen(function* () {
+    const existing = yield* Effect.tryPromise({
+      try: async () => {
+        const saved = JSON.parse(await readFile(credentialFile, "utf8")) as { token?: string; cloud?: string }
+        if (!saved.token || saved.cloud !== CLOUD) return undefined
+        const response = await fetch(`${CLOUD}/api/v1/devices/verify`, {
+          headers: { Authorization: `Bearer ${saved.token}` },
+          cache: "no-store",
+          signal: AbortSignal.timeout(10_000),
+        })
+        return response.ok ? saved.token : undefined
+      },
+      catch: error => error instanceof Error ? error : new Error(String(error)),
+    }).pipe(Effect.orElseSucceed(() => undefined))
+    if (existing) {
+      process.stdout.write("This NextCode installation is already connected to Discord.\\n")
+      return
+    }
+
     const start = yield* Effect.tryPromise({
       try: async () => {
         const response = await fetch(`${CLOUD}/api/v1/devices/authorize`, {
@@ -41,6 +59,7 @@ export default Runtime.handler(Commands.commands.auth.commands.device, () =>
           })
           const data = await response.json() as { access_token?: string; error?: string }
           if (response.status === 428 && data.error === "authorization_pending") return undefined
+          if (response.status === 429 || response.status >= 500) return undefined
           if (!response.ok) throw new Error(data.error || "Device authorization failed.")
           return data.access_token
         },
