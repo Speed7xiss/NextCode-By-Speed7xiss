@@ -124,11 +124,11 @@ Step 'running diagnostics with safe fixes'
 Done 'diagnostics complete'
 
 Step 'smoke test'
-$cli = Join-Path $env:LOCALAPPDATA 'NextCode\bin\opencode.exe'
-if (-not (Test-Path -LiteralPath $cli)) { throw 'CLI missing after setup' }
+$cli = Join-Path $env:LOCALAPPDATA 'NextCode\bin\nextcode.exe'
+if (-not (Test-Path -LiteralPath $cli)) { throw 'NextCode CLI missing after setup' }
 $version = & $cli --version 2>&1 | Out-String
-if ($version -notmatch '\d+\.\d+\.\d+') { throw ('unexpected CLI version: ' + $version) }
-Done ('CLI ' + $version.Trim())
+if ($version -notmatch '\d+\.\d+\.\d+') { throw ('unexpected NextCode CLI version: ' + $version) }
+Done ('NextCode CLI ' + $version.Trim())
 
 $model = (Get-Content -Raw -LiteralPath (Join-Path $env:USERPROFILE '.config\opencode\opencode.json') | ConvertFrom-Json).model
 if ($model -notlike 'opencode/*') { throw ('non-exclusive model configured: ' + $model) }
@@ -141,5 +141,5 @@ if (Test-Path -LiteralPath (Join-Path $root 'build\NextCode.exe')) {
 } else {
   Write-Host '  1. Desktop app not bundled here - extract the full NextCode zip for build\NextCode.exe'
 }
-Write-Host '  2. If the free limit appears, click reset usage in the desktop app'
+Write-Host '  2. Run nextcode --help to see the terminal commands'
 Write-Host '  3. Run 2 - ATUALIZAR.bat -Check to see new versions'
