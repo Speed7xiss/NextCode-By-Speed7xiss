@@ -1,0 +1,84 @@
+import { spawn, type ChildProcess } from "node:child_process"
+import { existsSync, readFileSync } from "node:fs"
+import net from "node:net"
+import os from "node:os"
+import path from "node:path"
+
+type LocalModelConfig = {
+  enabled?: boolean
+  model?: string
+  port?: number
+  serverPath?: string
+}
+
+function configPath() {
+  const local = process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local")
+  return path.join(local, "NextCode", "local-model.json")
+}
+
+function portIsListening(port: number) {
+  return new Promise<boolean>((resolve) => {
+    const socket = net.createConnection({ host: "127.0.0.1", port })
+    const finish = (value: boolean) => {
+      socket.destroy()
+      resolve(value)
+    }
+    socket.setTimeout(700)
+    socket.once("connect", () => finish(true))
+    socket.once("timeout", () => finish(false))
+    socket.once("error", () => finish(false))
+  })
+}
+
+/** Starts the optional llama.cpp server for this desktop session. */
+export function startLocalModel() {
+  let disposed = false
+  let child: ChildProcess | undefined
+
+  const stop = () => {
+    disposed = true
+    if (child && child.exitCode === null && !child.killed) child.kill()
+  }
+
+  if (process.platform !== "win32") return stop
+
+  void (async () => {
+    const file = configPath()
+    if (!existsSync(file)) return
+
+    const config = JSON.parse(readFileSync(file, "utf8")) as LocalModelConfig
+    if (config.enabled !== true) return
+    if (typeof config.model !== "string" || !/^[\w.-]+\/[\w.-]+$/.test(config.model)) {
+      throw new Error("Invalid local model id in local-model.json")
+    }
+    const port = config.port ?? 8080
+    if (!Number.isInteger(port) || port < 1024 || port > 65535) {
+      throw new Error("Invalid local model port in local-model.json")
+    }
+
+    const local = process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local")
+    const runtimeRoot = path.resolve(local, "NextCode", "local-runtime")
+    const serverPath = path.resolve(config.serverPath || path.join(runtimeRoot, "llama-server.exe"))
+    if (!serverPath.toLowerCase().startsWith(runtimeRoot.toLowerCase() + path.sep) || !existsSync(serverPath)) {
+      throw new Error("llama-server.exe is missing from the installed NextCode local runtime")
+    }
+
+    // Reuse a server the user already started manually instead of loading the model twice.
+    if (await portIsListening(port) || disposed) return
+
+    child = spawn(serverPath, ["--host", "127.0.0.1", "--port", String(port), "-hf", config.model], {
+      cwd: path.dirname(serverPath),
+      windowsHide: true,
+      stdio: "ignore",
+    })
+    child.once("error", (error) => console.warn("[NextCode] Could not start local model:", error.message))
+    child.once("exit", (code) => {
+      if (code !== 0 && code !== null) console.warn("[NextCode] Local model exited with code", code)
+    })
+    if (disposed && child.exitCode === null) child.kill()
+  })().catch((error) => {
+    console.warn("[NextCode] Local model startup skipped:", error instanceof Error ? error.message : String(error))
+  })
+
+  return stop
+}
