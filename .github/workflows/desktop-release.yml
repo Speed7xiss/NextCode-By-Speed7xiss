@@ -86,9 +86,10 @@ jobs:
           retention-days: 30
 
       - name: Publish public Desktop release
-        if: ${{ secrets.NEXTCODE_RELEASE_TOKEN != '' }}
+        if: ${{ env.NEXTCODE_RELEASE_TOKEN != '' }}
         shell: pwsh
         env:
+          NEXTCODE_RELEASE_TOKEN: ${{ secrets.NEXTCODE_RELEASE_TOKEN }}
           GH_TOKEN: ${{ secrets.NEXTCODE_RELEASE_TOKEN }}
         run: |
           $version = "${{ env.OPENCODE_VERSION }}"
