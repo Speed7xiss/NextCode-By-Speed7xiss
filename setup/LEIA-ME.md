@@ -63,7 +63,11 @@ inicia o servidor local automaticamente e o encerra ao fechar o app. Troque o
 modelo com `-Model "org/repo-GGUF"` e use `-Gpu` se tiver placa NVIDIA. O default
 continua sendo o modelo exclusivo até você usar `-SetDefault` ou escolhê-lo no seletor.
 
-## Memória adaptativa\n\nO NextCode ativa `opencode-mem@3` durante a instalação. Ele salva memórias do projeto e um perfil de preferências entre sessões, faz captura automática quando a conversa fica ociosa e recupera contexto relevante depois. O banco e os embeddings ficam locais; a captura automática usa o modelo/provedor selecionado no OpenCode, então o conteúdo necessário para resumir sessões é enviado a esse provedor. O painel local fica em `http://127.0.0.1:4747`.\n\n## Reset de uso
+## Memória adaptativa
+
+O NextCode ativa `opencode-mem@3` durante a instalação. Ele salva memórias do projeto e um perfil de preferências entre sessões, faz captura automática quando a conversa fica ociosa e recupera contexto relevante depois. O banco e os embeddings ficam locais; a captura automática usa o modelo/provedor selecionado no OpenCode, então o conteúdo necessário para resumir sessões é enviado a esse provedor. O painel local fica em `http://127.0.0.1:4747`.
+
+## Reset de uso
 
 Quando aparecer o limite, clique em **reset usage** no app. Ele usa o WARP para
 trocar o IP e, se o Cloudflare recusar, cai para Tor automaticamente.
