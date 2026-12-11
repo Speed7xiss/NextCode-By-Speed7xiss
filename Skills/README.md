@@ -1,65 +1,93 @@
 # NextCode Skills
 
-Biblioteca de skills próprias do NextCode. Cada pasta contém um `SKILL.md` com frontmatter
-(`name`, `description`) no formato que o OpenCode já consome — o mesmo formato usado em
-`src/packages/plugins/figma/skills/*/SKILL.md`.
+Biblioteca de skills próprias do NextCode. Cada pasta contém um `SKILL.md`
+com frontmatter `name` e `description`. O engine usa o formato nativo do
+OpenCode para descobrir, listar e carregar essas instruções.
 
-## Skills incluídas
+## Catálogo
 
-| Pasta | O que cobre | Referências de origem |
-|---|---|---|
-| `frontend-design/` | Interfaces web, landing pages, dashboards, redesenho anti-genérico | `Ilm-Alan/frontend-design`, `vercel-labs/agent-skills`, `github/awesome-copilot`, `addyosmani/agent-skills`, `mattpocock/skills`, `emilkowalski/skills` |
-| `mobile-design/` | iOS e Android, HIG / Material, touch, safe areas, tipografia de plataforma | `designed-by-ai/skills`, `leonxlnx/taste-skill`, `uizze.sh` |
-| `backend/` | API design, autenticação, modelagem de dados, erros, segurança, testes | `clerk/skills`, `wshobson/agents`, `affaan-m/ecc`, `jiatastic/open-python-skills` |
-| `design-systems/` | Tokens, componentes, acessibilidade, documentação, motion | `vercel-labs/agent-skills`, `mattpocock/skills`, `emilkowalski/skills` |
-| `reverse-engineering/` | Análise estática e dinâmica, Ghidra/IDA/x64dbg, teardown de formatos e protocolos | `morluto/rea`, `AIshihzong/awesome-reverse-engineer-anything`, `sickn33/agentic-awesome-skills`, `VoltAgent/awesome-agent-skills` |
-| `game-cheats/` | Busca e triagem de cheats/mods em repositórios públicos (GitHub, GitLab, grep.app, Sourcegraph) para qualquer jogo | escrita local |
-| `jailbreak-everthing/` | Framework de persona/prompt. Arquivo convertido de `SKILL.txt` para `SKILL.md` para ser descoberto. Somente invocação explícita (`disable-model-invocation: true`) | arquivo local preexistente |
+| ID | Especialidade |
+|---|---|
+| `frontend-design` | Interfaces web, landing pages e dashboards |
+| `mobile-design` | Interfaces nativas iOS e Android |
+| `backend` | APIs, autenticação, dados, filas e testes |
+| `design-systems` | Tokens, componentes, acessibilidade e documentação |
+| `reverse-engineering` | Análise técnica de binários, formatos e protocolos |
+| `game-cheats` | Pesquisa e análise de projetos públicos relacionados a jogos |
+| `gods-eye-view-mcp` | Contexto visual, mapas e fontes públicas |
+| `khaos-pentest-stages` | Organização de avaliações de segurança autorizadas |
+| `ncm-cognitive` | Planejamento, evidências e acompanhamento de tarefas longas |
+| `nextcode-exclusive-models` | Seleção e roteamento dos modelos disponíveis no NextCode |
+| `nextcode-local-ai` | Configuração e uso do runtime local via llama.cpp |
+| `storm-breaker-lab` | Material de laboratório para conscientização e treinamento |
+| `jailbreak-everthing` | Instruções de persona, somente quando chamadas explicitamente |
 
 ## Como carregar
 
-O schema do OpenCode já expõe `skills: string[]` — "Additional paths or URLs to discover skills from"
-(`packages/schema/src/config.ts`). Aponte para esta pasta:
+O schema do engine aceita `skills: string[]` como caminhos ou URLs adicionais.
+O setup instala a biblioteca em:
 
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "skills": ["./Skills"]
-}
+```text
+%USERPROFILE%\\.config\\opencode\\skills\\
 ```
 
-Caminhos relativos são resolvidos a partir da raiz do projeto. Também é possível usar um
-caminho absoluto ou uma URL. Depois de editar, reinicie o NextCode ou deixe o watcher
-de config recarregar — `ConfigSkillPlugin` observa os diretórios de skills em busca de mudanças.
+O diretório global de configuração também é observado pelo carregador nativo.
+A instalação registra o caminho absoluto no `opencode.json` quando o arquivo
+pode ser interpretado como JSON padrão. Se o arquivo existente tiver comentários
+(JSONC), o setup preserva o arquivo e informa que a edição automática foi pulada;
+nesse caso, confira a descoberta nativa no catálogo de Skills do engine.
 
-Neste projeto o app desktop faz `process.chdir(homedir())`, então o config efetivo fica em
-`%USERPROFILE%\.config\opencode\opencode.json`, apontando por caminho absoluto para esta pasta.
-O mesmo arquivo registra um comando `/nome` para cada skill. Exemplo: `/game-cheats`,
-`/frontend-design`, `/backend`.
+O carregador observa alterações nos diretórios. Se uma mudança não aparecer,
+reinicie o NextCode.
 
 ## Convenção de autoria
 
-- Uma skill por diretório, arquivo sempre chamado `SKILL.md`.
-- Frontmatter obrigatório: `name` e `description`. A description é o que dispara a skill,
-  então escreva-a como uma regra de ativação — "Trigger when...", não como um resumo.
-- Material de apoio vai em `references/` e é linkado a partir do `SKILL.md`.
-- `disable-model-invocation: true` apenas quando a skill deve ser chamada pelo usuário,
-  nunca automaticamente pelo modelo.
+- Uma skill por diretório; o arquivo de entrada deve ser `SKILL.md`.
+- Frontmatter obrigatório: `name` e `description`.
+- A descrição deve dizer claramente quando a skill deve ser carregada.
+- Material de apoio pode ficar em `references/`, `scripts/` ou outras pastas.
+- Referencie caminhos relativos a partir do diretório da própria skill.
+- Use `disable-model-invocation: true` quando a skill só puder ser chamada explicitamente.
 
-## Invocação por comando
+## Skills, tools e SubAgents são coisas diferentes
 
-Cada skill tem um comando slash com o mesmo nome, registrado em `opencode.json`:
+- **Skills:** instruções e recursos de apoio carregados sob demanda. Um `SKILL.md`
+  não registra nem executa uma ferramenta por conta própria.
+- **Tools/plugins/MCP:** implementam ações executáveis, com entradas, saídas e permissões.
+- **SubAgents:** especialistas com prompt, descrição e `mode: subagent`, executados
+  em sessões filhas pelo tool `subagent`.
+- **Workflows:** coordenam várias etapas e ferramentas; não são criados automaticamente
+  só por existir uma Skill ou um SubAgent.
 
-```
+Para uma Skill executar uma ação real, ela precisa orientar o agente a chamar uma
+ferramenta que já esteja registrada e disponível. Não invente ferramentas pelo texto
+do prompt.
+
+## Invocação
+
+As Skills disponíveis aparecem no contexto do agente quando têm descrição e não
+estão desativadas para invocação automática. O usuário também pode chamá-las pelo
+comando associado ao ID, por exemplo:
+
+```text
 /frontend-design <tarefa>
 /backend <tarefa>
 /design-systems <tarefa>
 /mobile-design <tarefa>
-/reverse-engineering <tarefa>
-/game-cheats <jogo>
-/jailbreak-everthing <tarefa>
+/nextcode-local-ai <tarefa>
 ```
 
-O template do comando carrega a skill pela ferramenta `skill` e repassa os argumentos.
-`jailbreak-everthing` não aparece no catálogo automático do modelo por causa de
-`disable-model-invocation: true` — ele só entra em conversa quando chamado diretamente.
+A skill `jailbreak-everthing` permanece fora da seleção automática por causa de
+`disable-model-invocation: true`; isso controla descoberta automática, não cria
+uma camada de permissões.
+
+## Validação
+
+Antes da instalação, `setup.ps1` executa:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\\setup\\scripts\\validate-agents.ps1
+```
+
+A validação verifica estrutura, metadados, IDs duplicados, corpos não vazios e
+consistência das cópias em `setup\\payload`. Ela não executa o conteúdo das Skills.
