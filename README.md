@@ -29,7 +29,7 @@ system-wide `opencode` command, so u can run it from any terminal:
 
 1. run `build.bat` once (needs the engine in `build\resources\opencode-cli.exe`)
 2. run `setup.bat`
-3. open a new terminal and type `opencode`
+3. open a new terminal and type `nextcode` (or `opencode` for compatibility)
 
 setup copies the engine to `%LOCALAPPDATA%\NextCode\bin\opencode.exe`, puts that folder first
 on your user PATH, installs this folder's `AGENTS.md` and `SubAgents\` into
