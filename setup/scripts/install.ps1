@@ -1,9 +1,8 @@
 #requires -Version 5.1
-# NextCode community installer. WARP is optional; NextCode does not require it.
+# NextCode community installer. Cloudflare WARP is a required project dependency.
 param(
   [string]$Bundle,
-  [string]$ApiUrl,
-  [switch]$InstallWarp
+  [string]$ApiUrl
 )
 
 Set-StrictMode -Version Latest
@@ -146,20 +145,44 @@ if (-not $webviewFound) {
   Done 'WebView2 runtime already present'
 }
 
-if ($InstallWarp) {
-  Step 'installing optional Cloudflare WARP'
+Step 'installing required Cloudflare WARP dependency'
+$warpCliCandidates = @(
+  (Join-Path $env:ProgramFiles 'Cloudflare\\Cloudflare WARP\\warp-cli.exe'),
+  (Join-Path $env:ProgramFiles 'Cloudflare\\Cloudflare WARP\\warp-svc.exe'),
+  (Join-Path $env:LOCALAPPDATA 'Programs\\Cloudflare WARP\\warp-cli.exe')
+)
+$warpCli = $warpCliCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+if (-not $warpCli) {
   $msi = Join-Path $env:TEMP 'Cloudflare_WARP_installer.msi'
   try {
+    Step 'downloading official Cloudflare WARP installer'
     Invoke-WebRequest -Uri 'https://downloads.cloudflareclient.com/v1/download/windows/ga' -OutFile $msi -UseBasicParsing -TimeoutSec 300
+    if (-not (Test-Path -LiteralPath $msi -PathType Leaf) -or (Get-Item -LiteralPath $msi).Length -lt 1MB) {
+      Fail 'Cloudflare WARP installer download is invalid.'
+    }
+    $signature = Get-AuthenticodeSignature -FilePath $msi
+    if ($signature.Status -ne 'Valid') {
+      Fail "Cloudflare WARP installer signature is not valid (status: $($signature.Status))."
+    }
     $process = Start-Process msiexec -ArgumentList @('/i', ('"' + $msi + '"'), '/qn', '/norestart') -Verb RunAs -Wait -PassThru
-    if ($process.ExitCode -notin @(0, 3010)) { Fail "WARP installation failed with exit code $($process.ExitCode)." }
+    if ($process.ExitCode -notin @(0, 3010)) {
+      Fail "Cloudflare WARP installation failed with exit code $($process.ExitCode)."
+    }
   } finally {
     Remove-Item -LiteralPath $msi -Force -ErrorAction SilentlyContinue
   }
-  Done 'WARP installed'
-} else {
-  Step 'WARP skipped; it is not required by NextCode'
+  Start-Sleep -Seconds 3
+  $warpCli = $warpCliCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
 }
+if (-not $warpCli) {
+  Fail 'Cloudflare WARP is required by NextCode but warp-cli.exe was not found after installation.'
+}
+$warpService = Get-Service -Name 'CloudflareWARP' -ErrorAction SilentlyContinue
+if ($warpService -and $warpService.Status -ne 'Running') {
+  Start-Service -Name 'CloudflareWARP'
+  $warpService.WaitForStatus('Running', [TimeSpan]::FromSeconds(20))
+}
+Done 'required Cloudflare WARP installation verified'
 
 Step 'installing global CLI, skills and subagents'
 & (Join-Path $PSScriptRoot 'setup.ps1')
