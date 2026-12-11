@@ -2,21 +2,19 @@
 setlocal
 cd /d "%~dp0"
 
-where bun >nul 2>nul
-if errorlevel 1 set "PATH=%USERPROFILE%\.bun\bin;%PATH%"
-where bun >nul 2>nul
-if errorlevel 1 (
-  echo Bun is required. Install it from https://bun.sh
-  pause
+set "UPDATER=%~dp0setup\scripts\autoupdate.ps1"
+if not exist "%UPDATER%" (
+  echo NextCode updater is missing: "%UPDATER%"
+  if not defined CI pause
   exit /b 1
 )
 
-call bun "%~dp0update.ts" %*
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%UPDATER%" %*
 if errorlevel 1 (
-  pause
+  if not defined CI pause
   exit /b 1
 )
 
 rem Double-clicked without arguments: keep the window up so the result is readable.
-if "%~1"=="" pause
+if "%~1"=="" if not defined CI pause
 exit /b 0
