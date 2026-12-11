@@ -54,7 +54,7 @@ function Fetch-Manifest([string]$base) {
       $data = $response.Content | ConvertFrom-Json
       if (-not $data.version -or $data.version -notmatch '^\d+\.\d+\.\d+') { throw 'manifest has no valid version' }
       if (-not $data.engine -or -not $data.engine.url -or $data.engine.url -notmatch '^https://') { throw 'manifest has no HTTPS engine.url' }
-      if (-not $data.engine.sha256 -or $data.engine.sha256 -notmatch '^[a-fA-F0-9]{64}
+      if (-not $data.engine.sha256 -or $data.engine.sha256 -notmatch '^[a-fA-F0-9]{64}$') { throw 'manifest has no valid engine.sha256' }
       return $data
     } catch {
       $last = $_.Exception.Message
