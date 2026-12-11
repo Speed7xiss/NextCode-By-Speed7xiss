@@ -39,9 +39,15 @@ Done 'package structure verified'
 if ($ApiUrl) {
   if ($ApiUrl -notmatch '^https://') { Fail 'The update API must use HTTPS.' }
   Save-Text (Join-Path $root 'update-api.txt') $ApiUrl.TrimEnd('/')
+} else {
+  $apiFile = Join-Path $root 'update-api.txt'
+  if (Test-Path -LiteralPath $apiFile) { $ApiUrl = (Get-Content -Raw -LiteralPath $apiFile).Trim() }
+}
+if ($ApiUrl) {
+  if ($ApiUrl -notmatch '^https://') { Fail 'The update API must use HTTPS.' }
   [Environment]::SetEnvironmentVariable('NEXTCODE_UPDATE_API', $ApiUrl.TrimEnd('/'), 'User')
   $env:NEXTCODE_UPDATE_API = $ApiUrl.TrimEnd('/')
-  Done 'update API saved'
+  Done 'NextCode update manifest configured'
 }
 
 if ($Bundle) {
