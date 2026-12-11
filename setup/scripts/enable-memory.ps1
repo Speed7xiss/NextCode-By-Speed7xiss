@@ -124,6 +124,7 @@ if ($configFiles.Count -gt 0) {
   $nl = [Environment]::NewLine
   $raw = '{' + $nl + '  "$schema": "https://opencode.ai/config.json"' + $nl + '}' + $nl
 }
+$originalRaw = $raw
 
 $arrayStart = Find-PluginsArray $raw
 if ($arrayStart -ge 0) {
@@ -149,10 +150,12 @@ if ($arrayStart -ge 0) {
   $raw = $raw.Insert($rootEnd, $separator + $addition)
 }
 
-if (Test-Path -LiteralPath $configPath) {
-  Copy-Item -LiteralPath $configPath -Destination ($configPath + '.nextcode-backup') -Force
+if ($raw -ne $originalRaw) {
+  if ((Test-Path -LiteralPath $configPath) -and -not (Test-Path -LiteralPath ($configPath + '.nextcode-backup'))) {
+    Copy-Item -LiteralPath $configPath -Destination ($configPath + '.nextcode-backup')
+  }
+  [System.IO.File]::WriteAllText($configPath, $raw, (New-Object System.Text.UTF8Encoding($false)))
 }
-[System.IO.File]::WriteAllText($configPath, $raw, (New-Object System.Text.UTF8Encoding($false)))
 
 # Auto-capture follows the provider/model selected in the user's OpenCode config.
 $modelId = 'nemotron-3.5-super-vl-free'
@@ -177,8 +180,12 @@ $memoryConfig = [ordered]@{
   databaseEncryptionEnabled = $true
 }
 $memoryPath = Join-Path $ConfigDir 'opencode-mem.jsonc'
-$memoryJson = $memoryConfig | ConvertTo-Json -Depth 10
-[System.IO.File]::WriteAllText($memoryPath, "$memoryJson" + [Environment]::NewLine, (New-Object System.Text.UTF8Encoding($false)))
+if (-not (Test-Path -LiteralPath $memoryPath)) {
+  $memoryJson = $memoryConfig | ConvertTo-Json -Depth 10
+  [System.IO.File]::WriteAllText($memoryPath, "$memoryJson" + [Environment]::NewLine, (New-Object System.Text.UTF8Encoding($false)))
+} else {
+  Write-Host '[info] Existing opencode-mem.jsonc preserved.' -ForegroundColor Cyan
+}
 
 Write-Host '[ok] opencode-mem@3 registered in the global OpenCode config.' -ForegroundColor Green
 Write-Host '[ok] Adaptive memory config saved to opencode-mem.jsonc.' -ForegroundColor Green
