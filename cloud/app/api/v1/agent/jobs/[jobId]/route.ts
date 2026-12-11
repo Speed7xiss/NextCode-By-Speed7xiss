@@ -42,3 +42,26 @@ export async function PATCH(request: NextRequest, context: Context) {
     return NextResponse.json({ error: "Could not update job status. Apply the remote-agent database migration." }, { status: 503 })
   }
 }
+
+export async function GET(request: NextRequest, context: Context) {
+  try {
+    const device = await authenticateDevice(request)
+    if (!device) return NextResponse.json({ error: "Invalid or revoked device credential." }, { status: 401 })
+    const { jobId } = await context.params
+    if (!/^[0-9a-f-]{36}$/i.test(jobId)) return NextResponse.json({ error: "Invalid job ID." }, { status: 400 })
+    const sql = getSql()
+    const rows = await sql`
+      SELECT id, status, progress, updated_at
+      FROM jobs
+      WHERE id = ${jobId}
+        AND profile_id = ${device.profile_id}
+        AND claimed_device_id = ${device.id}
+      LIMIT 1
+    `
+    if (!rows.length) return NextResponse.json({ error: "Job not found or not assigned to this device." }, { status: 404 })
+    return NextResponse.json({ job: rows[0] }, { headers: { "Cache-Control": "no-store" } })
+  } catch {
+    return NextResponse.json({ error: "Could not read job state." }, { status: 503 })
+  }
+}
+
