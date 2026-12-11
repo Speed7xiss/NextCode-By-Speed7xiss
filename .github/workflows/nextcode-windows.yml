@@ -30,6 +30,24 @@ jobs:
         with:
           bun-version: 1.4.4
 
+      - name: Validate PowerShell installer and updater syntax
+        shell: pwsh
+        run: |
+          $scripts = @(
+            "setup/scripts/setup.ps1",
+            "setup/scripts/install.ps1",
+            "setup/scripts/autoupdate.ps1"
+          )
+          foreach ($script in $scripts) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $script), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | Format-List | Out-String | Write-Host
+              throw "PowerShell syntax validation failed: $script"
+            }
+          }
+
       - name: Install workspace dependencies
         working-directory: src
         run: bun install --frozen-lockfile
