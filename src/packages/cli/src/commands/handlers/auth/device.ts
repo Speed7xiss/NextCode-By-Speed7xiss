@@ -25,7 +25,7 @@ export default Runtime.handler(Commands.commands.auth.commands.device, () =>
       catch: error => error instanceof Error ? error : new Error(String(error)),
     }).pipe(Effect.orElseSucceed(() => undefined))
     if (existing) {
-      process.stdout.write("This NextCode installation is already connected to Discord.\\n")
+      process.stdout.write("This NextCode installation is already connected to Discord.\n")
       return
     }
 
