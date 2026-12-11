@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
-import net from "node:net"
+import { createConnection } from "node:net"
 import os from "node:os"
 import path from "node:path"
 
@@ -18,7 +18,7 @@ function configPath() {
 
 function portIsListening(port: number) {
   return new Promise<boolean>((resolve) => {
-    const socket = net.createConnection({ host: "127.0.0.1", port })
+    const socket = createConnection({ host: "127.0.0.1", port })
     const finish = (value: boolean) => {
       socket.destroy()
       resolve(value)
