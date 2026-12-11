@@ -12,6 +12,9 @@ on:
 permissions:
   contents: read
 
+env:
+  NEXTCODE_RELEASE_TOKEN: ${{ secrets.NEXTCODE_RELEASE_TOKEN }}
+
 jobs:
   windows-desktop:
     runs-on: windows-latest
@@ -89,7 +92,6 @@ jobs:
         if: ${{ env.NEXTCODE_RELEASE_TOKEN != '' }}
         shell: pwsh
         env:
-          NEXTCODE_RELEASE_TOKEN: ${{ secrets.NEXTCODE_RELEASE_TOKEN }}
           GH_TOKEN: ${{ secrets.NEXTCODE_RELEASE_TOKEN }}
         run: |
           $version = "${{ env.OPENCODE_VERSION }}"
