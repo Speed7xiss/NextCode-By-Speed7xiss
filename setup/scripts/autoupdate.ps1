@@ -219,7 +219,4 @@ try {
 }
 
 Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
-if ($manifest.app -and $manifest.app.url -and $manifest.app.sha256) {
-  Log 'Desktop bundle metadata is present; the Desktop launcher updater uses the GitHub release archive.'
-}
 Log 'done.'
