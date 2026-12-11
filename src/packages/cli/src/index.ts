@@ -46,7 +46,7 @@ const args = rawArgs.slice(commandOffset)
 const command = args[0]
 
 if (command === "upgrade" || command === "update") {
-  process.stderr.write("The built-in OpenCode updater is disabled in NextCode. Run update.bat from the NextCode source folder to update the engine safely.\\n")
+  process.stderr.write("The built-in OpenCode updater is disabled in NextCode. Run update.bat from the NextCode source folder to update the engine safely.\n")
   process.exit(1)
 }
 const skipCloudAuth =
