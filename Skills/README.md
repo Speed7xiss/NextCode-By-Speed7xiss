@@ -31,11 +31,10 @@ O setup instala a biblioteca em:
 %USERPROFILE%\\.config\\opencode\\skills\\
 ```
 
-O diretório global de configuração também é observado pelo carregador nativo.
-A instalação registra o caminho absoluto no `opencode.json` quando o arquivo
-pode ser interpretado como JSON padrão. Se o arquivo existente tiver comentários
-(JSONC), o setup preserva o arquivo e informa que a edição automática foi pulada;
-nesse caso, confira a descoberta nativa no catálogo de Skills do engine.
+O engine carrega automaticamente a pasta global `skills/` a partir do diretório
+global de configuração. O setup copia a biblioteca para esse local e não precisa
+editar `opencode.json`. Assim, configurações existentes — inclusive JSONC com
+comentários e caminhos de Skills personalizados — permanecem intactas.
 
 O carregador observa alterações nos diretórios. Se uma mudança não aparecer,
 reinicie o NextCode.
