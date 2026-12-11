@@ -72,22 +72,6 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
   return yield* Effect.scoped(
     Effect.gen(function* () {
       const foreground = options.mode === "default"
-      const serviceOptions = options.mode === "service" ? yield* ServiceConfig.options() : undefined
-      const config = options.mode === "service" ? yield* ServiceConfig.read() : {}
-      const hostname = options.hostname ?? config.hostname ?? "127.0.0.1"
-      const port = options.port ?? config.port ?? (options.mode === "service" ? ServiceConfig.defaultPort() : undefined)
-      const findIncumbent =
-        serviceOptions !== undefined && port !== undefined
-          ? Service.incumbent({ ...serviceOptions, url: serviceURL(hostname, port) })
-          : undefined
-      if (findIncumbent !== undefined && (yield* findIncumbent) !== undefined) return
-      // When no engine is serving, folds the other release channels' sessions into this process's database and
-      // consumes a queued usage reset marker. Both must finish before the server opens the file.
-      const database = databasePath(global.data)
-      yield* DatabaseUnify.unify(global.data, database)
-      if (AuthPurge.pending(global.state)) yield* AuthPurge.consume({ database, data: global.data, state: global.state })
-      // Desktop can launch the service directly without injecting its saved environment.
-      Object.assign(process.env, ServiceConfig.processEnv(config.env))
       // NextCode Cloud requires every local engine to be linked to a Discord account.
       const nextcodeCredential = yield* Effect.tryPromise({
         try: () => readFile(join(homedir(), ".nextcode", "device.json"), "utf8").then(JSON.parse) as Promise<{ token?: string; cloud?: string }>,
@@ -105,6 +89,22 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
       })
       if (!verification.ok)
         return yield* Effect.fail(new Error("This NextCode device is not authorized. Run `nextcode auth device` to connect Discord again."))
+      const serviceOptions = options.mode === "service" ? yield* ServiceConfig.options() : undefined
+      const config = options.mode === "service" ? yield* ServiceConfig.read() : {}
+      const hostname = options.hostname ?? config.hostname ?? "127.0.0.1"
+      const port = options.port ?? config.port ?? (options.mode === "service" ? ServiceConfig.defaultPort() : undefined)
+      const findIncumbent =
+        serviceOptions !== undefined && port !== undefined
+          ? Service.incumbent({ ...serviceOptions, url: serviceURL(hostname, port) })
+          : undefined
+      if (findIncumbent !== undefined && (yield* findIncumbent) !== undefined) return
+      // When no engine is serving, folds the other release channels' sessions into this process's database and
+      // consumes a queued usage reset marker. Both must finish before the server opens the file.
+      const database = databasePath(global.data)
+      yield* DatabaseUnify.unify(global.data, database)
+      if (AuthPurge.pending(global.state)) yield* AuthPurge.consume({ database, data: global.data, state: global.state })
+      // Desktop can launch the service directly without injecting its saved environment.
+      Object.assign(process.env, ServiceConfig.processEnv(config.env))
       // Keep a package-manager or curl install replaceable while the service runs; Desktop updates its own copy.
       if (options.mode === "service" && process.platform === "win32" && RetainedImage.installed(global.home))
         yield* RetainedImage.retain(global.cache, "service")
