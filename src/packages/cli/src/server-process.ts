@@ -24,6 +24,7 @@ import { AuthPurge } from "./services/auth-purge"
 import { DatabaseUnify } from "./services/database-unify"
 import { WebUi } from "./services/web-ui"
 import { databasePath } from "./database-path"
+import { verifyNextCodeCloudDevice } from "./services/nextcode-cloud-auth"
 
 export type Mode = "default" | "service" | "stdio"
 
@@ -72,32 +73,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
   return yield* Effect.scoped(
     Effect.gen(function* () {
       const foreground = options.mode === "default"
-      // NextCode Cloud requires every local engine to be linked to a Discord account.
-      const nextcodeCredential = yield* Effect.tryPromise({
-        try: () => readFile(join(homedir(), ".nextcode", "device.json"), "utf8").then(JSON.parse) as Promise<{ token?: string; cloud?: string }>,
-        catch: () => new Error("NextCode account required. Run `nextcode auth device` and approve this installation with Discord."),
-      })
-      if (!nextcodeCredential.token || nextcodeCredential.cloud !== "https://nextcode-cloud.vercel.app")
-        return yield* Effect.fail(new Error("NextCode account required. Run `nextcode auth device` and approve this installation with Discord."))
-      const verification = yield* Effect.tryPromise({
-        try: async () => fetch("https://nextcode-cloud.vercel.app/api/v1/devices/verify", {
-          headers: { Authorization: `Bearer ${nextcodeCredential.token}` },
-          cache: "no-store",
-          signal: AbortSignal.timeout(10_000),
-        }),
-        catch: () => new Error("Could not verify your NextCode Discord session. Check your internet connection."),
-      })
-      if (!verification.ok)
-        return yield* Effect.fail(new Error("This NextCode device is not authorized. Run `nextcode auth device` to connect Discord again."))
-      const serviceOptions = options.mode === "service" ? yield* ServiceConfig.options() : undefined
-      const config = options.mode === "service" ? yield* ServiceConfig.read() : {}
-      const hostname = options.hostname ?? config.hostname ?? "127.0.0.1"
-      const port = options.port ?? config.port ?? (options.mode === "service" ? ServiceConfig.defaultPort() : undefined)
-      const findIncumbent =
-        serviceOptions !== undefined && port !== undefined
-          ? Service.incumbent({ ...serviceOptions, url: serviceURL(hostname, port) })
-          : undefined
-      if (findIncumbent !== undefined && (yield* findIncumbent) !== undefined) return
+      yield* Effect.tryPromise({ try: verifyNextCodeCloudDevice, catch: (error) => error instanceof Error ? error : new Error(String(error)) })
       // When no engine is serving, folds the other release channels' sessions into this process's database and
       // consumes a queued usage reset marker. Both must finish before the server opens the file.
       const database = databasePath(global.data)
