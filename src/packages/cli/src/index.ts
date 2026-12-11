@@ -38,7 +38,10 @@ const dns = await import("node:dns")
 dns.setDefaultResultOrder("ipv4first")
 
 const rawArgs = process.argv.slice(1)
-const commandOffset = ["auth", "upgrade", "update", "uninstall", "service"].includes(rawArgs[0] ?? "") ? 0 : 1
+const commandOffset =
+  ["auth", "upgrade", "update", "uninstall", "service"].includes(rawArgs[0] ?? "") || rawArgs[0]?.startsWith("-")
+    ? 0
+    : 1
 const args = rawArgs.slice(commandOffset)
 const command = args[0]
 const skipCloudAuth =
