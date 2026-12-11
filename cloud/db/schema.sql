@@ -27,6 +27,19 @@ CREATE TABLE IF NOT EXISTS devices (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS device_authorizations (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  device_code_hash text NOT NULL UNIQUE,
+  user_code text NOT NULL UNIQUE,
+  device_name text NOT NULL,
+  approved_account_id uuid REFERENCES accounts(id) ON DELETE CASCADE,
+  profile_id uuid REFERENCES profiles(id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS device_authorizations_expiry_idx ON device_authorizations(expires_at);
+
 CREATE TABLE IF NOT EXISTS projects (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   profile_id uuid NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
