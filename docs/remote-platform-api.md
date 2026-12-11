@@ -17,6 +17,26 @@ All routes are authenticated unless marked public. Every profile-scoped route mu
 - GET /v1/profiles/:profileId/devices
 - DELETE /v1/profiles/:profileId/devices/:deviceId
 
+## User-owned Discord bot connections
+- GET /v1/profiles/:profileId/discord-bots — list bot connections with masked token metadata only.
+- POST /v1/profiles/:profileId/discord-bots — validate and register a bot token, guild ID, default channel ID, optional allowed user IDs and optional additional channel IDs.
+- POST /v1/profiles/:profileId/discord-bots/:botId/validate — re-check token, guild membership, channel membership and permissions.
+- PATCH /v1/profiles/:profileId/discord-bots/:botId — update guild/channel/allowlist configuration; never accept a token in a generic read/update response.
+- PUT /v1/profiles/:profileId/discord-bots/:botId/token — explicitly replace token; encrypt before persistence and redact from all output.
+- POST /v1/profiles/:profileId/discord-bots/:botId/disconnect — stop worker and disable the connection.
+- DELETE /v1/profiles/:profileId/discord-bots/:botId — revoke and delete stored secret/configuration.
+- GET /v1/profiles/:profileId/discord-bots/:botId/health — connection state, last successful check and non-secret permission diagnostics.
+
+Bot registration request (send only over HTTPS):
+    {
+      "token": "user-supplied-discord-bot-token",
+      "guildId": "discord-guild-id",
+      "defaultChannelId": "discord-channel-id",
+      "allowedUserIds": ["discord-user-id"],
+      "allowedChannelIds": ["discord-channel-id"]
+    }
+The response must never include the token. Return bot ID, masked token hint, bot username/ID, guild/channel names and IDs, granted permissions, validation state and timestamps. Store the token encrypted with a KMS-managed key; never log request bodies for secret-bearing routes.
+
 ## Projects and jobs
 - GET|POST /v1/profiles/:profileId/projects
 - GET|PATCH|DELETE /v1/profiles/:profileId/projects/:projectId
@@ -50,9 +70,12 @@ Single-file request:
 Artifact metadata includes name, media type, size, checksum, output kind and expiration. Do not expose storage bucket keys or permanent public URLs.
 
 ## Discord adapter
-- POST /v1/discord/interactions — verify Discord Ed25519 request signature before parsing interaction.
+- Each bot connection runs under its owning profile and its own encrypted token.
+- Verify Discord Ed25519 signatures for HTTP interactions. If using Gateway connections, validate gateway session ownership and never accept unsigned arbitrary webhook payloads.
 - Commands: /link, /profile, /project, /build, /job status, /job cancel.
-- All commands resolve the Discord user ID to an authorized account/profile and apply guild/channel policy.
+- Every command checks bot connection status, exact configured guild/channel policy, invoking Discord user allowlist, profile ownership and project authorization.
+- Bot messages and artifact uploads use only the bot connection assigned to that profile; never fall back to another user's bot.
+- Never expose tokens in command output, exception text, logs or telemetry.
 
 ## Local agent protocol
 The agent authenticates using a per-device credential and opens an outbound TLS connection. The server may deliver only structured job envelopes assigned to that device/profile. The agent returns state changes, bounded log events and artifact uploads. No remote shell endpoint is part of this protocol.
