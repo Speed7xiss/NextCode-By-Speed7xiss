@@ -1,6 +1,7 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { QRCodeSVG } from "qrcode.react"
 
 type Account = {
   id: string
@@ -24,8 +25,44 @@ const navigation = [
   { label: "Colaborar", icon: "↗", href: "#collaborate" },
 ]
 
-const PIX_KEY = "67998803840"
+const PIX_KEY = "+5567998803840"
+const PIX_DISPLAY = "67 99880-3840"
+const PIX_RECIPIENT = "Gislaine Fonseca"
+const PIX_CITY = "DOURADOS"
 const DISCORD_INVITE = "https://discord.gg/zjfGphePaf"
+
+
+function pixField(id: string, value: string) {
+  return id + String(value.length).padStart(2, "0") + value
+}
+
+function crc16(payload: string) {
+  let crc = 0xffff
+  for (let i = 0; i < payload.length; i++) {
+    crc ^= payload.charCodeAt(i) << 8
+    for (let bit = 0; bit < 8; bit++) {
+      crc = (crc & 0x8000) !== 0 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0")
+}
+
+function createPixPayload() {
+  const merchantAccount = pixField("00", "br.gov.bcb.pix") + pixField("01", PIX_KEY)
+  const additionalData = pixField("05", "***")
+  const payload = [
+    pixField("00", "01"),
+    pixField("26", merchantAccount),
+    pixField("52", "0000"),
+    pixField("53", "986"),
+    pixField("58", "BR"),
+    pixField("59", PIX_RECIPIENT),
+    pixField("60", PIX_CITY),
+    pixField("62", additionalData),
+    "6304",
+  ].join("")
+  return payload + crc16(payload + "6304")
+}
 
 function formatCount(value: number | null) {
   return value === null ? "—" : new Intl.NumberFormat("pt-BR").format(value)
@@ -49,6 +86,7 @@ export default function Home() {
     inviteUrl: DISCORD_INVITE,
   })
   const [toast, setToast] = useState("")
+  const pixPayload = useMemo(() => createPixPayload(), [])
 
   const loadProjects = useCallback(async (profileId: string) => {
     const response = await fetch(`/api/v1/projects?profileId=${encodeURIComponent(profileId)}`, { cache: "no-store" })
@@ -122,10 +160,10 @@ export default function Home() {
 
   async function copyPix() {
     try {
-      await navigator.clipboard.writeText(PIX_KEY)
-      setToast("Chave Pix copiada. Confira o destinatário no seu banco antes de enviar.")
+      await navigator.clipboard.writeText(pixPayload)
+      setToast("Código Pix copiado. Confira o destinatário no banco antes de pagar.")
     } catch {
-      setToast("Não foi possível copiar automaticamente. Chave Pix: 67998803840")
+      setToast("Não foi possível copiar automaticamente. Use o QR Code Pix.")
     }
     window.setTimeout(() => setToast(""), 4200)
   }
@@ -262,10 +300,14 @@ export default function Home() {
               <div className="collaborate-copy"><span className="collaborate-tag"><i /> CONTRIBUIÇÃO VOLUNTÁRIA</span><h3>Seu apoio faz<br /><span>a diferença.</span></h3><p>Se você acredita no que estamos construindo, pode apoiar a Next Projects com qualquer valor. Não existe valor mínimo.</p><div className="collaborate-note"><span>↗</span> A contribuição é opcional e não compra acesso ou vantagens.</div></div>
               <div className="pix-panel">
                 <div className="pix-panel-top"><span className="pix-brand"><i>✳</i> PIX</span><span className="pix-secure">CHAVE PARA CONTRIBUIÇÃO</span></div>
-                <span className="pix-label">CHAVE PIX (CELULAR)</span>
-                <div className="pix-key">67 99880-3840</div>
-                <button className="copy-pix-button" onClick={copyPix}><span>▣</span> Copiar chave Pix <span className="copy-arrow">↗</span></button>
-                <p className="pix-instruction">Copie a chave, abra o aplicativo do seu banco e confira o nome do destinatário antes de confirmar o envio.</p>
+                <div className="pix-qr-wrap">
+                  <div className="pix-qr-card"><QRCodeSVG value={pixPayload} size={208} level="M" includeMargin /></div>
+                  <span className="pix-qr-caption">ESCANEIE COM O APP DO SEU BANCO</span>
+                </div>
+                <div className="pix-recipient"><span className="pix-label">DESTINATÁRIO</span><b>{PIX_RECIPIENT}</b><small>{PIX_CITY} · MS</small></div>
+                <div className="pix-key-row"><span className="pix-label">CHAVE PIX</span><b className="pix-key">{PIX_DISPLAY}</b></div>
+                <button className="copy-pix-button" onClick={copyPix}><span>▣</span> Copiar código Pix <span className="copy-arrow">↗</span></button>
+                <p className="pix-instruction">Confira o nome do destinatário e os dados exibidos pelo seu banco antes de confirmar qualquer pagamento.</p>
                 <div className="pix-foot"><span>PIX • BRASIL</span><span>OBRIGADO PELO APOIO</span></div>
               </div>
             </div>
