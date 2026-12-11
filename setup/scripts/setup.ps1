@@ -18,7 +18,7 @@ $TargetExe = Join-Path $BinDir 'opencode.exe'
 $TargetVer = Join-Path $BinDir 'opencode.version'
 
 function Write-Step([int]$number, [string]$text) {
-  Write-Host "[$number/7] $text"
+  Write-Host "[$number/8] $text"
 }
 
 function Add-Manifest([string]$path) {
@@ -124,7 +124,11 @@ Get-ChildItem -LiteralPath $SkillsSrc -Directory | ForEach-Object {
 # The engine automatically discovers the global config's skills/ directory.
 # Do not rewrite opencode.json here: preserve user JSONC and custom settings.
 
-Write-Step 7 'Verifying'
+Write-Step 7 'Enabling adaptive memory'
+& (Join-Path $PSScriptRoot 'enable-memory.ps1') -ConfigDir $ConfigDir
+if (-not $?) { throw 'Adaptive memory setup failed.' }
+
+Write-Step 8 'Verifying'
 $reported = & $TargetExe --version 2>&1
 if ($LASTEXITCODE -ne 0) {
   throw "The installed CLI failed its version check: $reported"
