@@ -14,6 +14,14 @@ $ConfigDir = Join-Path $env:USERPROFILE '.config\opencode'
 $SkillsSrc = Join-Path $Root 'Skills'
 $AgentsSrc = Join-Path $Root 'SubAgents'
 $Manifest  = Join-Path $StateDir 'installed-files.txt'
+$UpdateApiFile = Join-Path $Root 'update-api.txt'
+if (Test-Path -LiteralPath $UpdateApiFile) {
+  $configuredUpdateApi = (Get-Content -Raw -LiteralPath $UpdateApiFile).Trim()
+  if ($configuredUpdateApi) {
+    [Environment]::SetEnvironmentVariable('NEXTCODE_UPDATE_API', $configuredUpdateApi, 'User')
+    $env:NEXTCODE_UPDATE_API = $configuredUpdateApi
+  }
+}
 $TargetExe = Join-Path $BinDir 'opencode.exe'
 $TargetVer = Join-Path $BinDir 'opencode.version'
 $NextCodeExe = Join-Path $BinDir 'nextcode.exe'
