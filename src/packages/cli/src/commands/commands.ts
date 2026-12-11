@@ -69,7 +69,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
   },
   commands: [
     Spec.make("upgrade", {
-      description: "Upgrade OpenCode to the latest or a specific version",
+      description: "NextCode engine updates are managed by autoupdate.bat in the source folder",
       aliases: ["update"],
       params: {
         target: Argument.String("target").pipe(
