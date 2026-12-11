@@ -1,0 +1,31 @@
+name: Community source validation
+
+on:
+  push:
+    branches: [main, community-source-cleanup]
+    paths:
+      - "Skills/**"
+      - "SubAgents/**"
+      - "setup/payload/**"
+      - "setup/scripts/validate-agents.ps1"
+      - "AGENTS.md"
+      - "setup/payload/AGENTS.md"
+      - ".github/workflows/community-validation.yml"
+  pull_request:
+    paths:
+      - "Skills/**"
+      - "SubAgents/**"
+      - "setup/payload/**"
+      - "setup/scripts/validate-agents.ps1"
+      - "AGENTS.md"
+      - "setup/payload/AGENTS.md"
+      - ".github/workflows/community-validation.yml"
+
+jobs:
+  validate-agent-resources:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Skills and SubAgents
+        shell: pwsh
+        run: ./setup/scripts/validate-agents.ps1 -Root $PWD.Path

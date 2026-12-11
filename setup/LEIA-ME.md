@@ -13,7 +13,7 @@ Discord: https://discord.gg/ZbXw82pjfG
 3. Dê **duplo clique em `1 - INSTALAR.bat`**.
 
 Se você recebeu **só a pasta `setup`**, também funciona: a subpasta `payload`
-contém a persona, as skills e os subagents, e o instalador baixa o engine da
+contém as instruções do projeto, as skills e os subagents, e o instalador baixa o engine da
 release pública. O que não vem nela é o app desktop (`NextCode.exe`) — para isso
 é preciso o zip completo.
 
@@ -37,7 +37,7 @@ interno — não precisa abrir.
 |---|---|
 | `1 - INSTALAR.bat` | instalação completa, uma vez |
 | `2 - ATUALIZAR.bat` | baixa a versão nova, valida o hash e troca o engine |
-| `3 - DIAGNOSTICO.bat` | verifica reset, WARP, proxy, MITM e API; aplica correções seguras |
+| `3 - DIAGNOSTICO.bat` | verifica conectividade, proxy, certificados e API; aplica correções suportadas |
 | `4 - MODELO LOCAL.bat` | opcional: instala IA local com llama.cpp (sem Ollama) |
 
 Para só consultar a versão sem baixar nada:
@@ -67,12 +67,11 @@ continua sendo o modelo exclusivo até você usar `-SetDefault` ou escolhê-lo n
 
 O NextCode ativa `opencode-mem@3` durante a instalação. Ele salva memórias do projeto e um perfil de preferências entre sessões, faz captura automática quando a conversa fica ociosa e recupera contexto relevante depois. O banco e os embeddings ficam locais; a captura automática usa o modelo/provedor selecionado no OpenCode, então o conteúdo necessário para resumir sessões é enviado a esse provedor. O painel local fica em `http://127.0.0.1:4747`.
 
-## Reset de uso
+## Limites e provedores
 
-Quando aparecer o limite, clique em **reset usage** no app. Ele usa o WARP para
-trocar o IP e, se o Cloudflare recusar, cai para Tor automaticamente.
-Se o reset falhar, rode `3 - DIAGNOSTICO.bat` e leia as mensagens — elas dizem
-exatamente qual etapa travou.
+Os limites de uso são definidos pelo provedor/modelo conectado. O NextCode não garante uso ilimitado nem deve ser usado para contornar limites, controles de acesso ou políticas de terceiros. Se um provedor bloquear uma solicitação, consulte a documentação oficial dele ou selecione outro provedor disponível na sua conta.
+
+O WARP/proxy, quando configurado, é uma opção de conectividade de rede. Ele não aumenta cotas nem garante acesso a serviços de terceiros.
 
 ## Atualização
 
@@ -89,9 +88,6 @@ Logs e backup ficam em `backup\`:
 
 ## Erros comuns
 
-- `ECONNREFUSED` no Updates: WARP estava em modo `doh` em vez de `proxy`.
-  `3 - DIAGNOSTICO.bat` troca para proxy na porta 40000.
-- `CF_HAPPY_EYEBALLS_MITM_FAILURE`: certificado do WARP não confiável.
-  Instale o certificado do Cloudflare WARP na raiz confiável do Windows.
-- reset não troca o IP: o Cloudflare limitou os registros. O script tenta
-  algumas vezes e usa Tor; instale o Tor Browser se quiser esse fallback.
+- `ECONNREFUSED` no Updates: verifique se o serviço local de proxy está ativo e se a porta configurada corresponde à configuração do cliente.
+- `CF_HAPPY_EYEBALLS_MITM_FAILURE`: verifique a configuração de certificados e a documentação oficial do provedor de rede antes de alterar o armazenamento de certificados do Windows.
+- Problemas de conectividade: rode `3 - DIAGNOSTICO.bat`, revise o relatório e consulte a documentação do provedor/rede. Os limites e controles de acesso dos serviços de terceiros continuam valendo.
