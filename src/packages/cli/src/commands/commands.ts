@@ -166,6 +166,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       description: "manage integrations and credentials",
       globalFlags: ServerFlags,
       commands: [
+        Spec.make("device", { description: "Connect this NextCode installation to a Discord account", params: {} }),
         Spec.make("list", {
           description: "list integrations and credentials",
           params: {

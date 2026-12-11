@@ -39,13 +39,19 @@ Write-Host 'NextCode doctor' -ForegroundColor Cyan
 Write-Host ('root: ' + $root) -ForegroundColor DarkGray
 
 # 1. engine + CLI
-$exe = Join-Path $env:LOCALAPPDATA 'NextCode\bin\opencode.exe'
+$exe = Join-Path $env:LOCALAPPDATA 'NextCode\bin\nextcode.exe'
+$compatExe = Join-Path $env:LOCALAPPDATA 'NextCode\bin\opencode.exe'
 if (Test-Path -LiteralPath $exe) {
   $version = & $exe --version 2>&1 | Out-String
-  Say 'OK' ('engine installed: ' + $version.Trim())
+  Say 'OK' ('NextCode CLI installed: ' + $version.Trim())
 } else {
-  Warn 'global CLI missing - run setup.bat'
+  Warn 'NextCode CLI missing - run setup.bat'
   if ($Fix) { & (Join-Path $PSScriptRoot 'setup.ps1') }
+}
+if (Test-Path -LiteralPath $compatExe) {
+  Say 'OK' 'OpenCode compatibility command is installed'
+} else {
+  Warn 'OpenCode compatibility command missing'
 }
 
 # 2. WebView2 (the desktop shell will not start without it)

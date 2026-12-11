@@ -1,31 +1,63 @@
 # SubAgents do NextCode
 
-Um arquivo `.md` por agente. Cada arquivo e um subagente: o nome do arquivo (sem `.md`) e o id,
-o frontmatter traz `description` e `mode: subagent`, e o corpo e o prompt de sistema.
+Cada arquivo Markdown representa um agente especializado. O nome do arquivo (sem
+`.md`) é o ID; o frontmatter precisa conter `description` e `mode: subagent`.
+O restante do arquivo é o prompt de sistema do especialista.
 
-| Arquivo | Id do agente | Funcao |
-|---|---|---|
-| `programador.md` | `programador` | Programacao geral, qualquer linguagem |
-| `tarefas-dia-a-dia.md` | `tarefas-dia-a-dia` | Rotina, planos, resumos, automacoes leves |
-| `backend.md` | `backend` | APIs, auth, banco, filas, testes de servidor |
-| `frontend.md` | `frontend` | Interfaces web, componentes, estado, a11y |
-| `design.md` | `design` | Identidade visual, tokens, mockups |
-| `cheats.md` | `cheats` | Cheats de jogos, memoria, offsets, hooks, overlays |
-| `reverse-engineering.md` | `reverse-engineering` | Analise estatica/dinamica, assinaturas |
-| `game-cheats-researcher.md` | `game-cheats-researcher` | Busca de cheats em repositorios publicos |
+## Catálogo
 
-## Como o NextCode carrega estes arquivos
+| ID | Especialidade |
+|---|---|
+| `programador` | Programação geral e implementação |
+| `tarefas-dia-a-dia` | Organização, planejamento e tarefas rotineiras |
+| `backend` | APIs, serviços, dados e testes de servidor |
+| `frontend` | Interfaces web, componentes e acessibilidade |
+| `design` | Identidade visual e sistemas de design |
+| `file-reader` | Leitura e triagem de arquivos e documentos |
+| `memory` | Organização de contexto e registros de sessão |
+| `ncm` | Planejamento, evidências e acompanhamento de tarefas |
+| `vision` | Interpretação de imagens, capturas e diagramas |
+| `reporting` | Relatórios técnicos e documentação |
+| `validation` | Verificação de resultados e evidências |
+| `reverse-engineering` | Análise de binários e formatos |
+| `game-cheats-researcher` | Pesquisa e classificação de projetos públicos de jogos |
+| `cheats` | Especialista de modificação e análise de jogos |
+| `recon` | Inventário e reconhecimento em avaliações autorizadas |
+| `enumeration` | Levantamento de superfície em avaliações autorizadas |
+| `authentication` | Revisão de autenticação e ciclo de sessão |
+| `authorization` | Revisão de permissões e controle de acesso |
+| `vuln` | Análise de configurações e possíveis vulnerabilidades |
+| `fuzzing` | Testes controlados de robustez de entradas |
+| `exploitation` | Análise de validação em laboratório autorizado |
+| `pivot` | Análise de conectividade em ambientes autorizados |
+| `osint-globe` | Contexto geográfico e fontes públicas |
 
-O app desktop faz `process.chdir(homedir())`, entao ele nao encontra config dentro do projeto.
-O carregamento funciona assim:
+## Como o NextCode carrega os agentes
 
-- `%USERPROFILE%\.config\opencode\opencode.json` — registra skills, comandos `/nome` e aponta os caminhos.
-- `%USERPROFILE%\.config\opencode\agent\` — copia (ou junction) destes `.md`, e onde o NextCode le os subagentes.
+O engine mantém compatibilidade com o formato de agentes do OpenCode:
 
-Os arquivos desta pasta sao a fonte editavel. Depois de editar, sincronize com o diretorio global:
+- Configuração global: `%USERPROFILE%\.config\opencode\opencode.json`.
+- Diretório global dos agentes: `%USERPROFILE%\.config\opencode\agent\`.
+- Cada arquivo de agente é instalado nesse diretório; subpastas também são preservadas.
+- O watcher de configuração recarrega alterações. Se não recarregar, reinicie o NextCode.
+
+Os arquivos desta pasta são a fonte editável. Não edite apenas a cópia global:
+altere o repositório e execute novamente `setup.bat`.
+
+## Chamar um SubAgent
+
+O agente principal usa a ferramenta `subagent` com o ID exato do catálogo.
+O agente precisa estar disponível no diretório global e ter `mode: subagent`.
+Para tarefas independentes, pode ser iniciado em segundo plano; tarefas dependentes
+devem aguardar o resultado do especialista antes de continuar.
+
+## Validação
+
+Antes da instalação, o setup executa:
 
 ```powershell
-Copy-Item ".\source do NEXTCODE\SubAgents\*.md" "$env:USERPROFILE\.config\opencode\agent\" -Force
+powershell -NoProfile -ExecutionPolicy Bypass -File .\setup\scripts\validate-agents.ps1
 ```
 
-O watcher de config recarrega os agentes sozinho. Se nao recarregar, reinicie o NextCode.
+A validação verifica frontmatter, corpo não vazio, IDs duplicados e consistência
+entre as pastas de origem e `setup\payload`. Ela não executa o conteúdo dos agentes.

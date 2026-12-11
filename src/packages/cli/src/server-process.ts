@@ -7,6 +7,9 @@ import { Global } from "@opencode/util/global"
 import { OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_VERSION } from "./version"
 import { AppProcess } from "@opencode/util/process"
 import { randomBytes, randomUUID } from "node:crypto"
+import { readFile } from "node:fs/promises"
+import { homedir } from "node:os"
+import { join } from "node:path"
 import { Effect, Option, Redacted, Schema } from "effect"
 import { PersistentPty } from "@opencode/schema/persistent-pty"
 import { HttpServer } from "effect/http"
@@ -85,6 +88,23 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
       if (AuthPurge.pending(global.state)) yield* AuthPurge.consume({ database, data: global.data, state: global.state })
       // Desktop can launch the service directly without injecting its saved environment.
       Object.assign(process.env, ServiceConfig.processEnv(config.env))
+      // NextCode Cloud requires every local engine to be linked to a Discord account.
+      const nextcodeCredential = yield* Effect.tryPromise({
+        try: () => readFile(join(homedir(), ".nextcode", "device.json"), "utf8").then(JSON.parse) as Promise<{ token?: string; cloud?: string }>,
+        catch: () => new Error("NextCode account required. Run `nextcode auth device` and approve this installation with Discord."),
+      })
+      if (!nextcodeCredential.token || nextcodeCredential.cloud !== "https://nextcode-cloud.vercel.app")
+        return yield* Effect.fail(new Error("NextCode account required. Run `nextcode auth device` and approve this installation with Discord."))
+      const verification = yield* Effect.tryPromise({
+        try: async () => fetch("https://nextcode-cloud.vercel.app/api/v1/devices/verify", {
+          headers: { Authorization: `Bearer ${nextcodeCredential.token}` },
+          cache: "no-store",
+          signal: AbortSignal.timeout(10_000),
+        }),
+        catch: () => new Error("Could not verify your NextCode Discord session. Check your internet connection."),
+      })
+      if (!verification.ok)
+        return yield* Effect.fail(new Error("This NextCode device is not authorized. Run `nextcode auth device` to connect Discord again."))
       // Keep a package-manager or curl install replaceable while the service runs; Desktop updates its own copy.
       if (options.mode === "service" && process.platform === "win32" && RetainedImage.installed(global.home))
         yield* RetainedImage.retain(global.cache, "service")

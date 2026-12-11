@@ -30,11 +30,13 @@ Implementação em `scripts\`:
 | Arquivo | Função |
 |---|---|
 | `install.ps1` | installer completo da comunidade |
-| `setup.ps1` | CLI global + AGENTS.md + Skills + SubAgents |
+| `setup.ps1` | instala `nextcode.exe` e o alias compatível `opencode.exe` a partir do mesmo engine; AGENTS.md + Skills + SubAgents |
 | `doctor.ps1` | diagnóstico e correção de reset/proxy/API |
 | `autoupdate.ps1` | updater por manifesto com hash e rollback |
 | `select-nextcode-model.ps1` | default `opencode/*-free` |
-| `local-model.ps1` | IA local opcional (llama.cpp, sem Ollama) |
+| `validate-agents.ps1` | valida frontmatter, IDs, corpos e sincronização do payload |
+| `local-model.ps1` | instala/configura llama.cpp; o desktop inicia e encerra o processo local automaticamente |
+| `enable-memory.ps1` | registra `opencode-mem@3` sem substituir o JSONC do usuário e configura memória adaptativa |
 
 Logs e rollback: `backup\autoupdate.log`, `backup\opencode-cli-<versao>.exe`,
 `backup\autoupdate-state.json`. Config da API: `update-api.txt` na raiz do projeto.
