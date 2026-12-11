@@ -19,7 +19,7 @@ function validManifest(value) {
   return Boolean(
     value &&
     typeof value.version === "string" &&
-    /^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(value.version) &&
+    /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(value.version) &&
     value.engine &&
     typeof value.engine.key === "string" &&
     /^[a-zA-Z0-9._/-]+$/.test(value.engine.key) &&
