@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 import { createHash, randomBytes } from "node:crypto"
 import { getSql } from "@/lib/db"
 
