@@ -2,7 +2,7 @@ name: NextCode Cloud CI
 
 on:
   push:
-    branches: [main, feature/nextcode-cloud-discord-mobile]
+    branches: [main]
     paths:
       - "cloud/**"
       - ".github/workflows/cloud-check.yml"
@@ -22,8 +22,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: cloud/package-lock.json
-      - run: npm ci
+      - run: npm install
       - run: npx tsc --noEmit
       - run: npm run build
