@@ -1,5 +1,5 @@
 import { Effect } from "effect"
-import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import { Commands } from "../../commands"
@@ -45,22 +45,30 @@ export default Runtime.handler(Commands.commands.auth.commands.device, () =>
     process.stdout.write("\nConnect NextCode to your Discord account\n")
     process.stdout.write(`Open: ${start.verification_uri}\nCode: ${start.user_code}\n\n`)
     yield* openUrl(start.verification_uri)
-    const deadline = Date.now() + 10 * 60 * 1000
+    const deadline = Date.now() + Math.min(Math.max(start.expires_in || 600, 30), 600) * 1000
     let token: string | undefined
     while (Date.now() < deadline) {
       yield* Effect.sleep(`${Math.max(3, start.interval)} seconds`)
       const result = yield* Effect.tryPromise({
         try: async () => {
-          const response = await fetch(`${CLOUD}/api/v1/devices/token`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ device_code: start.device_code }),
-            signal: AbortSignal.timeout(10_000),
-          })
+          let response: Response
+          try {
+            response = await fetch(`${CLOUD}/api/v1/devices/token`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ device_code: start.device_code }),
+              signal: AbortSignal.timeout(10_000),
+            })
+          } catch {
+            return undefined
+          }
           const data = await response.json() as { access_token?: string; error?: string }
           if (response.status === 428 && data.error === "authorization_pending") return undefined
           if (response.status === 429 || response.status >= 500) return undefined
           if (!response.ok) throw new Error(data.error || "Device authorization failed.")
+          if (!data.access_token || data.token_type?.toLowerCase() !== "bearer") {
+            throw new Error("NextCode Cloud returned invalid device credentials.")
+          }
           return data.access_token
         },
         catch: error => error,
@@ -72,7 +80,9 @@ export default Runtime.handler(Commands.commands.auth.commands.device, () =>
     yield* Effect.tryPromise({
       try: async () => {
         await mkdir(join(homedir(), ".nextcode"), { recursive: true, mode: 0o700 })
-        await writeFile(credentialFile, JSON.stringify({ token, cloud: CLOUD, createdAt: new Date().toISOString() }), { mode: 0o600 })
+        const temporaryFile = `${credentialFile}.tmp`
+        await writeFile(temporaryFile, JSON.stringify({ token, cloud: CLOUD, createdAt: new Date().toISOString() }), { mode: 0o600 })
+        await rename(temporaryFile, credentialFile)
       },
       catch: error => error,
     })
