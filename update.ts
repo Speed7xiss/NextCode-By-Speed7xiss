@@ -24,7 +24,6 @@ const stamp = join(root, "backup", ".last-update-check")
 const backup = join(root, "backup")
 const apiFile = join(root, "update-api.txt")
 const DUE_HOURS = 6
-const FEED = "https://opencode.ai/update/api/latest/cli/npm"
 
 const flags = new Set(process.argv.slice(2))
 const quiet = flags.has("--quiet")
@@ -37,9 +36,8 @@ const log = (message: string) => {
 
 type Release = {
   version: string
-  package: string
-  url?: string
-  sha256?: string
+  url: string
+  sha256: string
 }
 
 function apiBase() {
@@ -78,17 +76,9 @@ async function fromApi(base: string): Promise<Release> {
     throw new Error("manifest engine.sha256 is not a 64-char hex string")
   return {
     version: manifest.version,
-    package: "@opencode/cli",
     url: manifest.engine.url,
     sha256: manifest.engine.sha256.toLowerCase(),
   }
-}
-
-async function fromFeed(): Promise<Release> {
-  const response = await fetchWithRetry(FEED, 20_000)
-  const data = await response.json() as { version?: string; metadata?: { package?: string } }
-  if (!data.version) throw new Error("release feed returned no version")
-  return { version: data.version, package: data.metadata?.package ?? "@opencode/cli" }
 }
 
 function currentVersion() {
@@ -152,7 +142,8 @@ const installed = currentVersion()
 let release: Release
 const base = apiBase()
 try {
-  release = base ? await fromApi(base) : await fromFeed()
+  if (!base) throw new Error("No NextCode update manifest configured. Set NEXTCODE_UPDATE_API or update-api.txt.")
+  release = await fromApi(base)
 } catch (error) {
   log(`update check skipped: ${error instanceof Error ? error.message : String(error)}`)
   process.exit(0)
@@ -191,18 +182,6 @@ if (release.url && release.sha256) {
     process.exit(1)
   }
   writeFileSync(downloaded, bytes)
-} else {
-  log(`downloading ${release.package}@${release.version}`)
-  const result = await $`npm install ${release.package}@${release.version} --prefix ${staging} --no-save --no-audit --no-fund --loglevel=error`.quiet()
-  if (result.exitCode !== 0) {
-    console.error(result.stderr.toString().trim() || `npm exited with ${result.exitCode}`)
-    process.exit(1)
-  }
-  downloaded = join(staging, "node_modules", "@opencode", "cli", "bin", "opencode.exe")
-  if (!existsSync(downloaded)) {
-    console.error(`the ${release.package} package did not contain bin/opencode.exe`)
-    process.exit(1)
-  }
 }
 
 const probe = await $`${downloaded} --version`.quiet()
