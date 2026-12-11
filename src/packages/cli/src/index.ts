@@ -37,6 +37,9 @@ process.env.no_proxy = noProxy
 const dns = await import("node:dns")
 dns.setDefaultResultOrder("ipv4first")
 
+// Never let the inherited OpenCode updater replace this fork with an upstream binary.
+process.env.NEXTCODE_UPDATE_API ??= "https://nextcode-by-speed7xiss.onrender.com/manifest.json"
+
 const rawArgs = process.argv.slice(1)
 const commandOffset =
   ["auth", "upgrade", "update", "uninstall", "service"].includes(rawArgs[0] ?? "") || rawArgs[0]?.startsWith("-")
