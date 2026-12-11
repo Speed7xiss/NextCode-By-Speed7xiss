@@ -37,7 +37,9 @@ process.env.no_proxy = noProxy
 const dns = await import("node:dns")
 dns.setDefaultResultOrder("ipv4first")
 
-const args = process.argv.slice(2)
+const rawArgs = process.argv.slice(1)
+const commandOffset = ["auth", "upgrade", "update", "uninstall", "service"].includes(rawArgs[0] ?? "") ? 0 : 1
+const args = rawArgs.slice(commandOffset)
 const command = args[0]
 const skipCloudAuth =
   args.includes("--help") ||
