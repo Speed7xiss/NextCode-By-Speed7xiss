@@ -13,7 +13,7 @@ So download the zip file here
 then click on build.bat and wait it takes a bit for first time
 (build.bat closes any NextCode running from the old build folder before replacing it,
 so you don't have to kill it by hand anymore)
-then open the build folder and open NextCode.exe 
+then open the build folder: `NextCode.exe` is the desktop app and `nextcode.exe` is the standalone terminal CLI. Both use the same bundled engine, configuration, provider credentials, models, sessions and memory; they are separate executable entrypoints, not separate implementations. 
 and after ur limit reached u just click on reset usage and it will reset your usage :D
 
 heads up: cloudflare rate-limits new warp registrations after a few resets, and sometimes
@@ -24,14 +24,14 @@ via PATH, `C:\Program Files\Tor\Tor\tor.exe` or inside a Tor Browser install).
 
 ## CLI setup (opencode, but NextCode)
 
-`build.bat` gives u the desktop app. `setup.bat` installs the bundled engine as a real
-system-wide `opencode` command, so u can run it from any terminal:
+`build.bat` gives u two executables: `NextCode.exe` (desktop) and `nextcode.exe` (CLI).
+`setup.bat` installs the shared CLI engine as `nextcode` and keeps `opencode` as a compatibility alias:
 
 1. run `build.bat` once (needs the engine in `build\resources\opencode-cli.exe`)
 2. run `setup.bat`
 3. open a new terminal and type `nextcode` (or `opencode` for compatibility)
 
-setup copies the engine to `%LOCALAPPDATA%\NextCode\bin\opencode.exe`, puts that folder first
+setup copies the same engine to `%LOCALAPPDATA%\NextCode\bin\nextcode.exe` and `opencode.exe`, puts that folder first
 on your user PATH, installs this folder's `AGENTS.md` and `SubAgents\` into
 `%USERPROFILE%\.config\opencode\`, and registers `Skills\` in `opencode.json`. your existing
 config is backed up and only the `skills` entry is touched. re-running setup only copies files
