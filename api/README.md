@@ -1,92 +1,80 @@
-# NextCode update API
+# NextCode release API (Cloudflare Workers + R2)
 
-One endpoint: `GET /api/version`. The client (`autoupdate.ps1`, `update.ts`, and
-the patched CLI updater) reads it before downloading anything.
+This is the production release-feed implementation. It separates the public
+read API (Workers) from binary storage (R2). No always-on VPS is required.
 
-## Manifest shape
+## Current deployment state
 
-```json
+- Worker: \`nextcode-update\`
+- workers.dev hostname: \`nextcode-update.nextcode-speed7xiss.workers.dev\`
+- Health route: \`/health\`
+- Public release feed: \`/api/version\`
+- R2 bucket: **not provisioned yet**. R2 is disabled for this Cloudflare account.
+  The Worker intentionally returns HTTP 503 for release requests until the
+  bucket and binding are enabled. Do not point public installers at it yet.
+- The existing Render manifest remains the active installer/update endpoint
+  until R2 is enabled and a real release artifact is uploaded.
+
+## Enable R2 once in the Cloudflare dashboard
+
+1. Open Cloudflare Dashboard > R2 Object Storage and enable R2 for the account.
+2. Create a Standard bucket named \`nextcode-releases\`.
+3. Bind that bucket to Worker \`nextcode-update\` with variable name \`RELEASES\`.
+   Binding type: R2 bucket. Bucket: \`nextcode-releases\`.
+4. Deploy the source in \`api/worker.js\` (or \`wrangler deploy\` from the repo
+   root using \`wrangler.toml\`).
+5. Confirm \`GET /health\` returns 200 and \`GET /api/version\` returns 404
+   until the first release manifest is uploaded.
+
+## Publish a release
+
+Upload the built Windows engine as an R2 object, for example:
+
+- \`releases/3.0.2/opencode-cli.exe\`
+- \`latest.json\`
+
+The \`latest.json\` object must use this shape:
+
+\`\`\`json
 {
-  "version": "3.0.1",
+  "version": "3.0.2",
   "channel": "prod",
   "engine": {
-    "url": "https://your-cdn.example/opencode-cli-3.0.1.exe",
-    "sha256": "64 lowercase hex characters",
+    "key": "releases/3.0.2/opencode-cli.exe",
+    "sha256": "64 lowercase hexadecimal characters",
     "size": 264423936
   },
   "metadata": { "package": "@opencode/cli" },
   "app": null,
-  "notes": "what changed",
-  "published_at": "2026-11-25T00:00:00Z"
+  "notes": "Release notes",
+  "published_at": "2026-12-11T00:00:00Z"
 }
-```
+\`\`\`
 
-`metadata.package` keeps the stock CLI updater parser happy. `app` is optional;
-when present with `url` and `sha256`, `install.ps1 -Bundle` can swap the whole
-desktop package instead of just the engine.
+The Worker validates the manifest and constructs the public HTTPS download URL.
+Artifacts are immutable-cacheable; \`latest.json\` is always no-store. The updater
+checks HTTPS, version, declared size (when present), and SHA-256 before replacing
+any local executable.
 
-## Host on Vercel
+## Installer and updater
 
-1. Import this folder as a Vercel project (framework: Other).
-2. Deploy. `api/version.ts` serves `GET /api/version`.
-3. To publish a release without redeploying, set the `MANIFEST_JSON` environment
-   variable to the full manifest JSON. Redeploy is then unnecessary.
-4. Point clients at `https://<your-project>.vercel.app`.
+The Windows installer is \`setup/scripts/install.ps1\`. WARP is optional and is
+not a NextCode prerequisite. The installer:
+- validates package layout and HTTPS update URLs;
+- downloads to a staging filename and verifies SHA-256 before moving the engine;
+- checks/installs Microsoft WebView2;
+- installs the global CLI, runs diagnostics, and authorizes Discord;
+- runs a CLI version smoke test.
 
-## Cheapest option: static hosting (no server at all)
+The updater is \`setup/scripts/autoupdate.ps1\`. It stages the binary, verifies
+size/hash, creates rollback copies, swaps installed engine copies, and restores
+the old files if a swap fails.
 
-The manifest is a JSON file, so a server is optional. `api/version` is a copy of
-`manifest.json` with no extension — upload the `api/` folder to GitHub Pages,
-Cloudflare Pages, Netlify or jsDelivr and point clients at
-`https://<site>/api/version`. Keep `api/version` in sync with `api/manifest.json`
-when you publish a release. Clients also accept a direct `*.json` URL, so a raw
-`manifest.json` link works too.
+## Local validation
 
-Recommended free picks:
-
-| Host | Free tier | Shape |
-|---|---|---|
-| GitHub Pages / Cloudflare Pages | free | static `api/version` |
-| Cloudflare Workers | 100,000 requests/day | `api/worker.js` |
-| Vercel Hobby | free | `api/version.ts` |
-| Netlify | free | static or function |
-| Deno Deploy | free | Worker-style handler |
-| Fly.io Free | $0/mo, tight limits (3 machines, 1 user) | `api/server.js` in a container |
-| Render free | free web service (spins down) | `api/server.js` |
-
-Fly.io does have a Free plan again, but it is small and may ask for a card at
-signup. Cloudflare Workers is the safest free dynamic choice; static Pages is
-the simplest and has no request worries.
-
-## Cloudflare Worker
-
-```powershell
-wrangler deploy api/worker.js --name nextcode-update
-wrangler secret put MANIFEST_JSON    # paste the manifest JSON
-```
-
-Endpoint: `https://nextcode-update.<account>.workers.dev/api/version`.
-
-## Host on Render
-
-1. New Web Service, runtime Node, build command `npm install`, start command
-   `node api/server.js`.
-2. Set `PORT` (Render provides it) and optionally `MANIFEST_JSON`.
-3. Point clients at `https://<your-service>.onrender.com`.
-
-## Publishing a release
-
-1. Upload the new `opencode-cli.exe` to your CDN/object storage.
-2. Compute its hash: `Get-FileHash engine.exe -Algorithm SHA256`.
-3. Update `api/manifest.json` (or `MANIFEST_JSON`) with version, URL and hash.
-4. Users run `autoupdate.bat -Check`, then `autoupdate.bat`.
-   The script verifies SHA-256, stages the download, keeps a rollback copy in
-   `backup\` and writes `backup\autoupdate.log`.
-
-## Verify locally
-
-```powershell
-$env:MANIFEST_JSON = Get-Content -Raw api\manifest.json
-node api\server.js
-curl http://127.0.0.1:3000/api/version
-```
+Use the manifest URL and artifact URL from the configured feed. Verify that:
+- \`/health\` responds with 200;
+- \`/api/version\` responds with a schema-valid manifest;
+- the artifact responds with 200 and its byte count matches \`engine.size\`;
+- SHA-256 computed locally matches \`engine.sha256\`;
+- the Windows CI workflow builds Desktop + CLI and executes the CLI smoke test.

@@ -56,11 +56,16 @@ Nemotron 3.5 Super VL Free, Seaglass Alpha Free e Tidepool Alpha Free.
 O grupo **Ollama** é local e não é usado — pode ignorar. Para visão, escolha
 **Nemotron 3.5 Super VL Free** e marque como padrão pela estrela no seletor.
 
-Se quiser uma IA 100% local, sem Ollama, rode `4 - MODELO LOCAL.bat -Check`
+Se quiser uma IA local, sem Ollama, rode `4 - MODELO LOCAL.bat -Check`
 para ver o plano e depois `4 - MODELO LOCAL.bat`. Ele instala o llama.cpp,
-baixa um GGUF do Hugging Face e registra `local/nextcode-local`. Troque o modelo
-com `-Model "org/repo-GGUF"` e use `-Gpu` se tiver placa NVIDIA. O default
-continua sendo o modelo exclusivo até você escolher o local no seletor.
+baixa um GGUF e registra `local/nextcode-local`. Ao abrir o NextCode, o desktop
+inicia o servidor local automaticamente e o encerra ao fechar o app. Troque o
+modelo com `-Model "org/repo-GGUF"` e use `-Gpu` se tiver placa NVIDIA. O default
+continua sendo o modelo exclusivo até você usar `-SetDefault` ou escolhê-lo no seletor.
+
+## Memória adaptativa
+
+O NextCode ativa `opencode-mem@3` durante a instalação. Ele salva memórias do projeto e um perfil de preferências entre sessões, faz captura automática quando a conversa fica ociosa e recupera contexto relevante depois. O banco e os embeddings ficam locais; a captura automática usa o modelo/provedor selecionado no OpenCode, então o conteúdo necessário para resumir sessões é enviado a esse provedor. O painel local fica em `http://127.0.0.1:4747`.
 
 ## Reset de uso
 

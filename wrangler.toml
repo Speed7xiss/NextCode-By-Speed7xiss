@@ -1,0 +1,7 @@
+name = "nextcode-update"
+main = "api/worker.js"
+compatibility_date = "2026-12-11"
+
+[[r2_buckets]]
+binding = "RELEASES"
+bucket_name = "nextcode-releases"

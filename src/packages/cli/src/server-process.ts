@@ -21,6 +21,7 @@ import { AuthPurge } from "./services/auth-purge"
 import { DatabaseUnify } from "./services/database-unify"
 import { WebUi } from "./services/web-ui"
 import { databasePath } from "./database-path"
+import { verifyNextCodeCloudDevice } from "./services/nextcode-cloud-auth"
 
 export type Mode = "default" | "service" | "stdio"
 
@@ -77,6 +78,10 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
         serviceOptions !== undefined && port !== undefined
           ? Service.incumbent({ ...serviceOptions, url: serviceURL(hostname, port) })
           : undefined
+      yield* Effect.tryPromise({
+        try: verifyNextCodeCloudDevice,
+        catch: (error) => error instanceof Error ? error : new Error(String(error)),
+      })
       if (findIncumbent !== undefined && (yield* findIncumbent) !== undefined) return
       // When no engine is serving, folds the other release channels' sessions into this process's database and
       // consumes a queued usage reset marker. Both must finish before the server opens the file.

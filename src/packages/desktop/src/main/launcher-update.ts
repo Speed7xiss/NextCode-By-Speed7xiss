@@ -15,7 +15,7 @@ import { getMainWindows } from "./windows"
 const run = promisify(execFile)
 
 // The release feed of this fork. Names are constants so a changed release layout is a one-line fix.
-const RELEASES = "https://api.github.com/repos/NextCoder-afk/NextCode-/releases/latest"
+const RELEASES = "https://api.github.com/repos/Speed7xiss/NextCode-By-Speed7xiss/releases/latest"
 
 const ASSET = "nextcode-launcher-win-x64.zip"
 
@@ -169,7 +169,12 @@ async function check() {
       assets.find((item) => /\.zip$/i.test(item.name) && /win/i.test(item.name) && /x64|64/i.test(item.name)) ??
       assets.find((item) => /\.zip$/i.test(item.name))
 
-    if (!zipAsset) throw new Error("the release has no .zip launcher asset")
+    if (!zipAsset) {
+      // Engine-only releases do not contain a Desktop bundle. They are valid releases,
+      // not a launcher failure; wait for a release that includes the signed ZIP asset.
+      publish({ status: "idle", version: app.getVersion() })
+      return status
+    }
 
     publish({ status: "downloading", version: version(latest) })
 

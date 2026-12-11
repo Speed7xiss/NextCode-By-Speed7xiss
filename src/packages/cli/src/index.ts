@@ -37,6 +37,36 @@ process.env.no_proxy = noProxy
 const dns = await import("node:dns")
 dns.setDefaultResultOrder("ipv4first")
 
+// Never let the inherited OpenCode updater replace this fork with an upstream binary.
+process.env.NEXTCODE_UPDATE_API ??= "https://nextcode-by-speed7xiss.onrender.com/manifest.json"
+
+const rawArgs = process.argv.slice(1)
+const commandOffset =
+  ["auth", "upgrade", "update", "uninstall", "service"].includes(rawArgs[0] ?? "") || rawArgs[0]?.startsWith("-")
+    ? 0
+    : 1
+const args = rawArgs.slice(commandOffset)
+const command = args[0]
+
+if (command === "upgrade" || command === "update") {
+  process.stderr.write("The built-in OpenCode updater is disabled in NextCode. Run autoupdate.bat from the NextCode source folder to update the engine safely.\n")
+  process.exit(1)
+}
+const skipCloudAuth =
+  Boolean(process.env.OPENCODE_SSH_ASKPASS_PORT) ||
+  args.includes("--help") ||
+  args.includes("-h") ||
+  args.includes("--version") ||
+  args.includes("-v") ||
+  ["uninstall"].includes(command ?? "") ||
+  (command === "auth" && args[1] === "device") ||
+  (command === "service" && ["stop", "status"].includes(args[1] ?? ""))
+
+if (!skipCloudAuth) {
+  const { verifyNextCodeCloudDevice } = await import("./services/nextcode-cloud-auth")
+  await verifyNextCodeCloudDevice()
+}
+
 ensurePluginRuntime()
 
 if (process.env.OPENCODE_SSH_ASKPASS_PORT) {
@@ -51,6 +81,7 @@ const Handlers = Runtime.handlers(Commands, {
   acp: () => import("./commands/handlers/acp"),
   api: () => import("./commands/handlers/api"),
   auth: {
+    device: () => import("./commands/handlers/auth/device"),
     list: () => import("./commands/handlers/auth/list"),
     login: () => import("./commands/handlers/auth/login"),
     logout: () => import("./commands/handlers/auth/logout"),

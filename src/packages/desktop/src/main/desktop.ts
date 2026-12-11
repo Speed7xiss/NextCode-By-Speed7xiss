@@ -12,6 +12,7 @@ import { DesktopCli } from "./service/desktop-cli"
 import { marks } from "./lifecycle/marks"
 import { UsageAutoReset } from "./usage-reset/auto-reset"
 import { LauncherUpdate } from "./launcher-update"
+import { startLocalModel } from "./service/local-model"
 
 // Everything above has been loaded and evaluated by now; the layers start below.
 marks.bundle = Date.now()
@@ -21,6 +22,8 @@ const runIpc = Effect.fn("Desktop.runIpc")(function* () {
   const plugins = yield* Plugins.Service
   marks.layers = Date.now()
   yield* Effect.logInfo("layers ready", { marks })
+  // The optional llama.cpp process is scoped to this desktop session. No config means no process.
+  yield* Effect.acquireRelease(Effect.sync(() => startLocalModel()), (stop) => Effect.sync(stop))
   const ipc = yield* Ipc.registerIpcHandlers
   // The usage watcher tails the server log, so an idle app still resets itself when the free allowance runs out.
   yield* Effect.acquireRelease(

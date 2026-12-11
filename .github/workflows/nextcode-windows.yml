@@ -1,0 +1,118 @@
+name: NextCode Windows verification
+
+on:
+  push:
+    branches:
+      - refactor/stability-and-reliability
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: nextcode-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: CLI + Desktop + packaged executables
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Validate PowerShell installer and updater syntax
+        shell: pwsh
+        run: |
+          $scripts = @(
+            "setup/scripts/setup.ps1",
+            "setup/scripts/install.ps1",
+            "setup/scripts/autoupdate.ps1"
+          )
+          foreach ($script in $scripts) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $script), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | Format-List | Out-String | Write-Host
+              throw "PowerShell syntax validation failed: $script"
+            }
+          }
+
+      - name: Install workspace dependencies
+        working-directory: src
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck CLI
+        working-directory: src
+        run: bun run --cwd packages/cli typecheck
+
+      - name: Typecheck Desktop
+        working-directory: src
+        run: bun run --cwd packages/desktop typecheck
+
+      - name: Test CLI
+        working-directory: src
+        run: bun run --cwd packages/cli test
+
+      - name: Test Desktop
+        working-directory: src
+        run: bun run --cwd packages/desktop test
+
+      - name: Build standalone CLI and Desktop
+        shell: cmd
+        env:
+          CI: "true"
+          NEXTCODE_SOURCE_REF: refactor/stability-and-reliability
+        run: call build.bat
+
+      - name: Verify packaged outputs
+        shell: pwsh
+        run: |
+          $required = @(
+            "build\NextCode.exe",
+            "build\nextcode.exe",
+            "build\resources\opencode-cli.exe",
+            "build\resources\opencode-cli.version"
+          )
+          foreach ($file in $required) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+              throw "Missing packaged output: $file"
+            }
+          }
+          $version = & ".\build\nextcode.exe" --version
+          if ($LASTEXITCODE -ne 0 -or -not $version) {
+            throw "Standalone NextCode CLI smoke test failed."
+          }
+          Write-Host "CLI version: $version"
+          $authHelp = (& ".\build\nextcode.exe" auth device --help 2>&1 | Out-String)
+          if ($LASTEXITCODE -ne 0 -or $authHelp -notmatch "device") {
+            throw "Discord device authorization command smoke test failed."
+          }
+          Write-Host "Discord device authorization command is registered."
+          Write-Host "Desktop and CLI artifacts are present."
+
+      - name: Package launcher update archive
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "build\*" -DestinationPath "nextcode-launcher-win-x64.zip" -CompressionLevel Optimal -Force
+          $hash = (Get-FileHash -LiteralPath "nextcode-launcher-win-x64.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath "SHA256SUMS" -Value "$hash  nextcode-launcher-win-x64.zip" -Encoding ascii
+
+      - name: Upload release-ready launcher bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: nextcode-launcher-win-x64
+          path: |
+            nextcode-launcher-win-x64.zip
+            SHA256SUMS
+          if-no-files-found: error
