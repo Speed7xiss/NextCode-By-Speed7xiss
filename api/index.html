@@ -1,19 +1,205 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>NextCode update API</title>
-    <style>
-      body { background: #0b0b0d; color: #e7e7ea; font: 14px/1.6 ui-monospace, monospace; padding: 2rem; }
-      a { color: #7dd3fc; }
-      code { background: #1b1b20; padding: .1rem .35rem; border-radius: 4px; }
-    </style>
-  </head>
-  <body>
-    <h1>NextCode update API</h1>
-    <p>Release manifest: <a href="/api/version">/api/version</a></p>
-    <p>Direct JSON: <a href="/manifest.json">/manifest.json</a></p>
-    <p>Health check: <code>curl https://nextcode-by-speed7xiss.onrender.com/api/version</code></p>
-  </body>
+<html lang="pt-BR" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0d">
+  <meta name="description" content="NextCode reúne um ambiente Desktop e uma CLI para desenvolver com IA em um fluxo de trabalho consistente.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NextCode — Seu fluxo de desenvolvimento, sem interrupções">
+  <meta property="og:description" content="Desktop e CLI em um só ambiente de desenvolvimento com IA.">
+  <meta property="og:locale" content="pt_BR">
+  <title>NextCode — Desktop e CLI para seu fluxo de desenvolvimento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="#inicio" aria-label="NextCode, início">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8.5 16 3l11 5.5v15L16 29 5 23.5z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m11 12 5-3 5 3v8l-5 3-5-3z" fill="currentColor" opacity=".18"/><path d="m12 13 4-2 4 2v6l-4 2-4-2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+        <span>next<span class="brand-accent">code</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Navegação principal">
+        <a href="#produto">Produto</a>
+        <a href="#plataformas">Desktop & CLI</a>
+        <a href="#instalacao">Instalação</a>
+        <a href="#precos">Preços</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="header-actions">
+        <a class="login-link" href="https://nextcode-cloud.vercel.app/api/v1/auth/discord">Entrar</a>
+        <a class="button button-small button-light" href="https://nextcode-cloud.vercel.app/api/v1/auth/discord">Criar conta <span aria-hidden="true">↗</span></a>
+      </div>
+      <button class="mobile-menu-button" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-menu">
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Navegação móvel" hidden>
+      <a href="#produto">Produto</a>
+      <a href="#plataformas">Desktop & CLI</a>
+      <a href="#instalacao">Instalação</a>
+      <a href="#precos">Preços</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://nextcode-cloud.vercel.app/api/v1/auth/discord">Entrar com Discord</a>
+    </nav>
+
+    <main>
+      <section class="hero section-wrap" id="inicio">
+        <div class="hero-copy" data-enter>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> AMBIENTE DE DESENVOLVIMENTO COM IA</div>
+          <h1>Seu fluxo de código.<br><span class="muted-heading">Do seu jeito.</span></h1>
+          <p class="hero-description">Um ambiente para trabalhar com IA no Desktop e continuar no terminal. Menos troca de contexto. Mais foco no que você está construindo.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://nextcode-cloud.vercel.app/api/v1/auth/discord">Acessar NextCode <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#produto">Conhecer o produto <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-footnote"><span class="status-dot"></span> Desktop + CLI <span class="footnote-divider">/</span> Windows</div>
+        </div>
+
+        <div class="hero-visual" data-enter>
+          <div class="visual-glow"></div>
+          <div class="terminal-window">
+            <div class="terminal-topbar">
+              <div class="window-dots"><i></i><i></i><i></i></div>
+              <span class="terminal-title">nextcode — workspace</span>
+              <span class="terminal-status"><span></span> pronto</span>
+            </div>
+            <div class="terminal-body">
+              <div class="terminal-line terminal-muted">PROJETO / workspace</div>
+              <div class="terminal-command"><span class="prompt-symbol">›</span> opencode</div>
+              <div class="terminal-rule"></div>
+              <div class="terminal-row"><span class="terminal-label">AMBIENTE</span><span>Desktop + CLI</span></div>
+              <div class="terminal-row"><span class="terminal-label">SESSÃO</span><span class="terminal-green">ativa</span></div>
+              <div class="terminal-row"><span class="terminal-label">WORKSPACE</span><span>meu-projeto</span></div>
+              <div class="terminal-rule"></div>
+              <div class="terminal-response"><span class="response-mark">✳</span><span>Pronto para trabalhar no seu próximo projeto.</span></div>
+              <div class="terminal-cursor"><span>›</span><i></i></div>
+            </div>
+            <div class="terminal-bottom"><span>LOCAL WORKSPACE</span><span>UTF-8</span><span>● CONNECTED</span></div>
+          </div>
+          <div class="floating-note note-top"><span class="note-icon">⌘</span><span><b>Um só fluxo</b><small>Desktop e terminal</small></span></div>
+          <div class="floating-note note-bottom"><span class="note-icon note-icon-green">↗</span><span><b>Seu projeto</b><small>Seu ritmo de trabalho</small></span></div>
+        </div>
+        <div class="hero-grid-mark" aria-hidden="true"></div>
+      </section>
+
+      <section class="proof-strip section-wrap" aria-label="Plataformas">
+        <span>FEITO PARA SEU FLUXO</span>
+        <div><b class="proof-symbol">▣</b> Desktop</div>
+        <div><b class="proof-symbol">⌘</b> CLI</div>
+        <div><b class="proof-symbol">◈</b> Modelos de IA</div>
+        <div><b class="proof-symbol proof-green">●</b> Cloudflare WARP</div>
+      </section>
+
+      <section class="section section-wrap" id="produto">
+        <div class="section-heading">
+          <div class="eyebrow">01 / O PRODUTO</div>
+          <h2>Ferramentas diferentes.<br><span class="muted-heading">O mesmo ritmo.</span></h2>
+          <p>O NextCode aproxima a experiência visual do Desktop da praticidade da linha de comando, para você escolher como prefere trabalhar.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card feature-card-large">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M8 22h8M12 19v3M7 8h10M7 12h5"/></svg></div>
+            <div class="feature-card-content"><span class="card-kicker">01 — VISUAL</span><h3>Desktop para pensar em contexto.</h3><p>Uma interface dedicada para acompanhar seu trabalho e manter o projeto à vista.</p></div>
+            <div class="mini-window"><div class="mini-window-bar"><i></i><i></i><i></i><span>NextCode Desktop</span></div><div class="mini-window-content"><div class="mini-sidebar"><i></i><i></i><i></i><i></i></div><div class="mini-editor"><span></span><span></span><span></span><span></span><span></span><span></span></div></div></div>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5M12 17h7"/></svg></div>
+            <span class="card-kicker">02 — TERMINAL</span><h3>CLI para seguir sem atrito.</h3><p>Leve o fluxo para o terminal e trabalhe direto no seu ambiente.</p>
+            <div class="code-snippet"><span class="code-muted">$</span> opencode<br><span class="code-green">●</span> workspace iniciado<span class="code-caret">_</span></div>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></div>
+            <span class="card-kicker">03 — CONFIGURAÇÃO</span><h3>Escolha seu modelo.</h3><p>Organize as opções de modelos disponíveis no NextCode e ajuste o ambiente ao seu projeto.</p>
+            <div class="model-pills"><span>Modelos</span><span>Configuração</span><span>Workspace</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section platforms-section" id="plataformas">
+        <div class="section-wrap platforms-layout">
+          <div class="platforms-copy">
+            <div class="eyebrow">02 / DUAS FORMAS DE TRABALHAR</div>
+            <h2>Comece na interface.<br><span class="muted-heading">Continue no terminal.</span></h2>
+            <p>O NextCode foi pensado para acompanhar a maneira como você desenvolve. Use o Desktop quando quiser uma visão visual e a CLI quando preferir trabalhar direto no terminal.</p>
+            <div class="platform-switch" role="tablist" aria-label="Escolha uma plataforma">
+              <button class="platform-tab is-active" id="tab-desktop" role="tab" aria-selected="true" aria-controls="platform-panel" data-platform="desktop">Desktop</button>
+              <button class="platform-tab" id="tab-cli" role="tab" aria-selected="false" aria-controls="platform-panel" data-platform="cli">CLI</button>
+            </div>
+            <div class="platform-detail" id="platform-panel" role="tabpanel" aria-labelledby="tab-desktop">
+              <h3 id="platform-title">Uma área de trabalho dedicada.</h3>
+              <p id="platform-description">Acompanhe o projeto em uma interface desktop e mantenha o contexto do trabalho organizado.</p>
+              <span class="platform-tag" id="platform-tag">APLICATIVO DESKTOP</span>
+            </div>
+          </div>
+          <div class="platform-visual" id="platform-visual">
+            <div class="platform-visual-top"><span>PREVIEW / <b id="preview-label">DESKTOP</b></span><span>01 — 02</span></div>
+            <div class="desktop-preview">
+              <div class="preview-sidebar"><div class="preview-logo">n<span>c</span></div><div class="preview-nav active"></div><div class="preview-nav"></div><div class="preview-nav"></div><div class="preview-nav"></div><div class="preview-spacer"></div><div class="preview-avatar">NC</div></div>
+              <div class="preview-main"><div class="preview-toolbar"><span>workspace / projeto</span><span>•••</span></div><div class="preview-heading">No que vamos trabalhar?</div><div class="preview-subheading">Seu projeto está pronto para continuar.</div><div class="preview-input">Descreva a próxima tarefa... <span>↗</span></div><div class="preview-chips"><i>⌘ Contexto</i><i>◈ Modelos</i><i>＋ Arquivos</i></div><div class="preview-code"><span class="preview-code-line long"></span><span class="preview-code-line medium"></span><span class="preview-code-line short"></span><span class="preview-code-line long"></span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-wrap install-section" id="instalacao">
+        <div class="install-heading">
+          <div><div class="eyebrow">03 / PRIMEIROS PASSOS</div><h2>Configuração clara.<br><span class="muted-heading">Sem surpresas.</span></h2></div>
+          <p>O instalador oficial será publicado nesta página assim que o pacote estiver disponível e verificado.</p>
+        </div>
+        <div class="install-grid">
+          <article class="install-step"><span class="step-number">01</span><div class="step-icon">↓</div><h3>Baixe o instalador</h3><p>Use sempre o download oficial e confira a versão e o checksum exibidos nesta página.</p></article>
+          <article class="install-step"><span class="step-number">02</span><div class="step-icon">◈</div><h3>Prepare o WARP</h3><p>O Cloudflare WARP é um requisito do ambiente NextCode e precisa estar instalado e configurado.</p></article>
+          <article class="install-step"><span class="step-number">03</span><div class="step-icon">↗</div><h3>Entre na sua conta</h3><p>Conclua a autorização da sua conta e siga as instruções apresentadas pelo instalador.</p></article>
+        </div>
+        <div class="download-panel">
+          <div class="download-panel-copy"><span class="download-status"><i></i> DOWNLOAD EM PREPARAÇÃO</span><h3>NextCode para Windows</h3><p>O pacote de instalação ainda não está publicado. O botão será ativado quando o arquivo oficial e sua verificação estiverem prontos.</p><div class="download-meta"><span>PLATAFORMA <b>Windows</b></span><span>CHECKSUM <b>Aguardando publicação</b></span></div></div>
+          <div class="download-panel-action"><button class="button button-disabled" type="button" disabled aria-disabled="true">Instalador indisponível <span>↗</span></button><small>Não baixe instaladores de fontes não oficiais.</small></div>
+        </div>
+        <div class="warp-note"><span class="warp-symbol">◈</span><p><b>Cloudflare WARP é obrigatório.</b> A instalação e a configuração do WARP fazem parte dos requisitos do NextCode. Não desinstale ou ignore essa dependência durante a configuração.</p></div>
+      </section>
+
+      <section class="section pricing-section" id="precos">
+        <div class="section-wrap pricing-layout">
+          <div><div class="eyebrow">04 / PLANOS</div><h2>Preços sem<br><span class="muted-heading">letras miúdas.</span></h2><p>Os planos e valores oficiais ainda não foram anunciados. Quando forem definidos, estarão disponíveis aqui com o que cada opção inclui.</p></div>
+          <div class="pricing-card"><div class="pricing-card-top"><span>NEXTCODE</span><span class="pricing-badge">INFORMAÇÕES OFICIAIS EM BREVE</span></div><h3>Planos em definição</h3><p>Estamos organizando as informações de acesso e os detalhes de cada plano.</p><div class="pricing-divider"></div><ul><li><span>✓</span> Detalhes publicados com transparência</li><li><span>✓</span> Recursos descritos por plano</li><li><span>✓</span> Valores oficiais nesta página</li></ul><a class="button button-outline" href="https://nextcode-cloud.vercel.app/api/v1/auth/discord">Acessar minha conta <span>↗</span></a></div>
+        </div>
+      </section>
+
+      <section class="section section-wrap faq-section" id="faq">
+        <div class="faq-intro"><div class="eyebrow">05 / DÚVIDAS FREQUENTES</div><h2>Direto ao ponto.</h2><p>O essencial para começar com o NextCode.</p></div>
+        <div class="faq-list">
+          <details open><summary>O que é o NextCode?<span></span></summary><p>O NextCode é um ambiente de desenvolvimento com IA que reúne uma experiência Desktop e uma CLI para trabalhar em projetos.</p></details>
+          <details><summary>O NextCode tem versão Desktop e CLI?<span></span></summary><p>Sim. O projeto oferece um aplicativo Desktop e uma interface de linha de comando para usar o ambiente pelo terminal.</p></details>
+          <details><summary>Preciso instalar o Cloudflare WARP?<span></span></summary><p>Sim. O Cloudflare WARP é um requisito obrigatório do ambiente NextCode. Siga o guia de instalação e configuração antes de usar o produto.</p></details>
+          <details><summary>Onde baixo o instalador oficial?<span></span></summary><p>O download oficial ficará disponível nesta página depois que o pacote for publicado e validado. Até lá, o botão permanece desativado para evitar downloads incorretos.</p></details>
+          <details><summary>Quais são os preços?<span></span></summary><p>Os preços ainda não foram publicados. Esta página será atualizada quando os planos e valores oficiais estiverem definidos.</p></details>
+          <details><summary>Como acesso minha conta?<span></span></summary><p>Use o botão Entrar com Discord para abrir o fluxo de autenticação do NextCode Cloud.</p></details>
+        </div>
+      </section>
+
+      <section class="final-cta section-wrap">
+        <div class="final-cta-orbit" aria-hidden="true"></div>
+        <div class="eyebrow">NEXTCODE / SEU PRÓXIMO PROJETO</div>
+        <h2>O próximo passo<br>começa no seu código.</h2>
+        <p>Entre na sua conta e acompanhe as novidades do NextCode.</p>
+        <a class="button button-primary" href="https://nextcode-cloud.vercel.app/api/v1/auth/discord">Entrar com Discord <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+
+    <footer class="site-footer section-wrap">
+      <a class="brand footer-brand" href="#inicio"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8.5 16 3l11 5.5v15L16 29 5 23.5z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m12 13 4-2 4 2v6l-4 2-4-2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span><span>next<span class="brand-accent">code</span></span></a>
+      <span class="footer-note">Desktop e CLI para seu fluxo de desenvolvimento.</span>
+      <div class="footer-links"><a href="#instalacao">Instalação</a><a href="#faq">Ajuda</a><a href="https://nextcode-cloud.vercel.app/api/v1/auth/discord">Conta</a></div>
+      <span class="copyright">© <span id="year">2026</span> NextCode</span>
+    </footer>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
 </html>
