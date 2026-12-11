@@ -67,6 +67,7 @@ export async function ensureNextCodeDeviceAuthorization() {
   }
 
   await shell.openExternal(verificationUrl.toString())
+  const deadline = Date.now() + Math.min(Math.max(start.expires_in || 600, 30), 600) * 1000
   const choice = await dialog.showMessageBox({
     type: "info",
     title: "Connect NextCode with Discord",
@@ -79,7 +80,6 @@ export async function ensureNextCodeDeviceAuthorization() {
   })
   if (choice.response !== 0) throw new Error("NextCode Discord authorization was cancelled.")
 
-  const deadline = Date.now() + Math.min(Math.max(start.expires_in || 600, 30), 600) * 1000
   const interval = Math.max(3, Math.min(start.interval || 3, 15)) * 1000
 
   while (Date.now() < deadline) {
