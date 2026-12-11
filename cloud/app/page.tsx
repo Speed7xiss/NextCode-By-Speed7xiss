@@ -9,6 +9,8 @@ type Account = {
   profiles: Array<{ id: string; name: string }>
 }
 type Project = { id: string; name: string; description?: string | null; updated_at: string }
+type Device = { id: string; name: string; last_seen_at: string | null; created_at: string }
+type Job = { id: string; project_id: string; prompt: string; output_kind: string; language: string | null; status: string; created_at: string; updated_at: string }
 type Community = {
   name: string
   iconUrl: string | null
@@ -20,6 +22,8 @@ type Community = {
 const navigation = [
   { label: "Visão geral", icon: "⌂", href: "#overview" },
   { label: "Projetos", icon: "▦", href: "#projects" },
+  { label: "Dispositivos", icon: "⌘", href: "#remote-control" },
+  { label: "Execuções", icon: "◷", href: "#remote-control" },
   { label: "Comunidade", icon: "◉", href: "#community" },
   { label: "Colaborar", icon: "↗", href: "#collaborate" },
 ]
@@ -34,6 +38,10 @@ function formatCount(value: number | null) {
 export default function Home() {
   const [account, setAccount] = useState<Account | null>(null)
   const [projects, setProjects] = useState<Project[]>([])
+  const [devices, setDevices] = useState<Device[]>([])
+  const [jobs, setJobs] = useState<Job[]>([])
+  const [remoteLoading, setRemoteLoading] = useState(false)
+  const [revokingDevice, setRevokingDevice] = useState("")
   const [loading, setLoading] = useState(true)
   const [health, setHealth] = useState<"online" | "offline" | "checking">("checking")
   const [menuOpen, setMenuOpen] = useState(false)
@@ -49,6 +57,26 @@ export default function Home() {
     inviteUrl: DISCORD_INVITE,
   })
   const [toast, setToast] = useState("")
+
+  const loadRemoteData = useCallback(async (profileId: string) => {
+    setRemoteLoading(true)
+    try {
+      const [deviceResponse, jobResponse] = await Promise.all([
+        fetch(`/api/v1/devices?profileId=${encodeURIComponent(profileId)}`, { cache: "no-store" }),
+        fetch(`/api/v1/jobs?profileId=${encodeURIComponent(profileId)}`, { cache: "no-store" }),
+      ])
+      if (deviceResponse.ok) {
+        const data = await deviceResponse.json()
+        setDevices(data.devices ?? [])
+      }
+      if (jobResponse.ok) {
+        const data = await jobResponse.json()
+        setJobs(data.jobs ?? [])
+      }
+    } finally {
+      setRemoteLoading(false)
+    }
+  }, [])
 
   const loadProjects = useCallback(async (profileId: string) => {
     const response = await fetch(`/api/v1/projects?profileId=${encodeURIComponent(profileId)}`, { cache: "no-store" })
@@ -74,13 +102,15 @@ export default function Home() {
       if (meResult.status === "fulfilled" && meResult.value?.authenticated && meResult.value.account) {
         setAccount(meResult.value.account)
         const profile = meResult.value.account.profiles?.[0]
-        if (profile?.id) await loadProjects(profile.id)
+        if (profile?.id) {
+          await Promise.all([loadProjects(profile.id), loadRemoteData(profile.id)])
+        }
       }
       if (alive) setLoading(false)
     }
     void load().catch(() => { if (alive) setLoading(false) })
     return () => { alive = false }
-  }, [loadProjects])
+  }, [loadProjects, loadRemoteData])
 
   async function createProject(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -105,6 +135,40 @@ export default function Home() {
     } finally {
       setSaving(false)
     }
+  }
+
+  async function revokeDevice(deviceId: string, deviceName: string) {
+    if (!window.confirm(`Revogar o acesso de "${deviceName}"? O dispositivo precisará conectar novamente.`)) return
+    setRevokingDevice(deviceId)
+    try {
+      const response = await fetch(`/api/v1/devices/${encodeURIComponent(deviceId)}`, { method: "DELETE" })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || "Não foi possível revogar o dispositivo.")
+      setDevices(current => current.filter(device => device.id !== deviceId))
+      setToast("Acesso do dispositivo revogado.")
+    } catch (error) {
+      setToast(error instanceof Error ? error.message : "Erro ao revogar dispositivo.")
+    } finally {
+      setRevokingDevice("")
+    }
+  }
+
+  function formatRemoteDate(value: string | null) {
+    if (!value) return "Ainda não conectado"
+    const date = new Date(value)
+    return Number.isNaN(date.getTime()) ? "Data indisponível" : date.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
+  }
+
+  function jobStatusLabel(status: string) {
+    const labels: Record<string, string> = {
+      queued: "Na fila",
+      running: "Em execução",
+      "needs-confirmation": "Aguardando confirmação",
+      completed: "Concluída",
+      failed: "Falhou",
+      cancelled: "Cancelada",
+    }
+    return labels[status] || status
   }
 
   async function logout() {
@@ -219,6 +283,36 @@ export default function Home() {
               <article className="overview-card"><div className="overview-card-top"><span className="card-icon">⌘</span><span className="card-label">DISPOSITIVOS</span></div><strong>—</strong><small>Desktop e CLI</small><span className="card-corner">↗</span></article>
               <article className="overview-card"><div className="overview-card-top"><span className="card-icon">◷</span><span className="card-label">TAREFAS</span></div><strong>—</strong><small>Execuções remotas</small><span className="card-corner">↗</span></article>
             </div>
+          </section>
+
+          <section className="remote-control-section" id="remote-control">
+            <div className="section-title">
+              <div><span className="eyebrow">CONTROLE REMOTO</span><h2>Dispositivos e execuções</h2><p>Gerencie acessos vinculados à sua conta e acompanhe tarefas registradas.</p></div>
+              <button className="remote-refresh" onClick={() => {
+                const profileId = account?.profiles?.[0]?.id
+                if (profileId) void loadRemoteData(profileId)
+              }} disabled={!account || remoteLoading}>{remoteLoading ? "Atualizando..." : "Atualizar ↻"}</button>
+            </div>
+            {!account ? <div className="remote-empty">Entre com Discord para administrar seus dispositivos e consultar execuções.</div> : <div className="remote-grid">
+              <article className="remote-panel">
+                <div className="remote-panel-heading"><div><span className="eyebrow">ACESSO À CONTA</span><h3>Seus dispositivos</h3></div><span className="remote-count">{devices.length}</span></div>
+                {devices.length ? <div className="remote-list">{devices.map(device => <div className="remote-device" key={device.id}>
+                  <span className="remote-device-icon">⌘</span>
+                  <span className="remote-item-copy"><b>{device.name}</b><small>Última conexão: {formatRemoteDate(device.last_seen_at)}</small></span>
+                  <button className="remote-revoke" onClick={() => void revokeDevice(device.id, device.name)} disabled={revokingDevice === device.id}>{revokingDevice === device.id ? "Revogando..." : "Revogar"}</button>
+                </div>)}</div> : <div className="remote-empty compact">{remoteLoading ? "Carregando dispositivos..." : "Nenhum dispositivo conectado ainda. Faça login pelo Desktop ou CLI para vinculá-lo."}</div>}
+                <p className="remote-footnote">Revogar remove a credencial do dispositivo e impede novas autenticações com ela.</p>
+              </article>
+              <article className="remote-panel">
+                <div className="remote-panel-heading"><div><span className="eyebrow">FILA DA CLOUD</span><h3>Execuções recentes</h3></div><span className="remote-count">{jobs.length}</span></div>
+                {jobs.length ? <div className="remote-list">{jobs.slice(0, 8).map(job => <div className="remote-job" key={job.id}>
+                  <span className={`job-status-dot job-${job.status}`} />
+                  <span className="remote-item-copy"><b>{job.prompt.length > 74 ? `${job.prompt.slice(0, 74)}…` : job.prompt}</b><small>{job.output_kind === "single-file" ? `Arquivo • ${job.language || "código"}` : "Projeto completo"} · {formatRemoteDate(job.created_at)}</small></span>
+                  <span className="job-status-label">{jobStatusLabel(job.status)}</span>
+                </div>)}</div> : <div className="remote-empty compact">{remoteLoading ? "Carregando execuções..." : "Nenhuma execução registrada."}</div>}
+                <p className="remote-footnote">Esta tela mostra o estado salvo na Cloud. Execução no computador depende do agente NextCode estar conectado.</p>
+              </article>
+            </div>}
           </section>
 
           <section className="projects-section" id="projects">
