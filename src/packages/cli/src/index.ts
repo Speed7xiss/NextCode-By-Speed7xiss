@@ -50,6 +50,7 @@ if (command === "upgrade" || command === "update") {
   process.exit(1)
 }
 const skipCloudAuth =
+  Boolean(process.env.OPENCODE_SSH_ASKPASS_PORT) ||
   args.includes("--help") ||
   args.includes("-h") ||
   args.includes("--version") ||
