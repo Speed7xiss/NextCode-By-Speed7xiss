@@ -10,7 +10,7 @@ type Account = {
 }
 type Project = { id: string; name: string; description?: string | null; updated_at: string }
 type Device = { id: string; name: string; last_seen_at: string | null; created_at: string }
-type Job = { id: string; project_id: string; prompt: string; output_kind: string; language: string | null; status: string; created_at: string; updated_at: string }
+type Job = { id: string; project_id: string; prompt: string; output_kind: string; language: string | null; status: string; progress?: number; created_at: string; updated_at: string }
 type Community = {
   name: string
   iconUrl: string | null
@@ -49,6 +49,12 @@ export default function Home() {
   const [projectName, setProjectName] = useState("")
   const [saving, setSaving] = useState(false)
   const [projectError, setProjectError] = useState("")
+  const [jobPrompt, setJobPrompt] = useState("")
+  const [jobProjectId, setJobProjectId] = useState("")
+  const [jobLanguage, setJobLanguage] = useState("typescript")
+  const [jobOutput, setJobOutput] = useState<"project-zip" | "single-file">("project-zip")
+  const [creatingJob, setCreatingJob] = useState(false)
+  const [jobError, setJobError] = useState("")
   const [community, setCommunity] = useState<Community>({
     name: "Next Projects",
     iconUrl: null,
@@ -134,6 +140,50 @@ export default function Home() {
       setProjectError(error instanceof Error ? error.message : "Erro ao criar projeto.")
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function createRemoteJob(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const profileId = account?.profiles?.[0]?.id
+    const projectId = jobProjectId || projects[0]?.id
+    const prompt = jobPrompt.trim()
+    if (!profileId || !projectId || !prompt || creatingJob) return
+    setCreatingJob(true)
+    setJobError("")
+    try {
+      const response = await fetch("/api/v1/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          profileId, projectId, prompt, outputKind: jobOutput,
+          language: jobOutput === "single-file" ? jobLanguage : null,
+          idempotencyKey: crypto.randomUUID(),
+        }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || "Não foi possível enviar a tarefa.")
+      setJobPrompt("")
+      await loadRemoteData(profileId)
+      setToast("Tarefa adicionada à fila. Ela será iniciada quando um agente compatível estiver conectado.")
+    } catch (error) {
+      setJobError(error instanceof Error ? error.message : "Erro ao enviar tarefa.")
+    } finally {
+      setCreatingJob(false)
+    }
+  }
+
+  async function cancelRemoteJob(jobId: string) {
+    const profileId = account?.profiles?.[0]?.id
+    if (!profileId) return
+    try {
+      const response = await fetch(`/api/v1/jobs/${encodeURIComponent(jobId)}/cancel`, { method: "POST" })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || "Não foi possível cancelar.")
+      await loadRemoteData(profileId)
+      setToast("Solicitação de cancelamento registrada.")
+    } catch (error) {
+      setToast(error instanceof Error ? error.message : "Erro ao cancelar tarefa.")
     }
   }
 
@@ -304,13 +354,41 @@ export default function Home() {
                 <p className="remote-footnote">Revogar remove a credencial do dispositivo e impede novas autenticações com ela.</p>
               </article>
               <article className="remote-panel">
-                <div className="remote-panel-heading"><div><span className="eyebrow">FILA DA CLOUD</span><h3>Execuções recentes</h3></div><span className="remote-count">{jobs.length}</span></div>
+                <div className="remote-panel-heading"><div><span className="eyebrow">NOVA TAREFA</span><h3>Enviar para o NextCode</h3></div><span className="remote-count">{jobs.length}</span></div>
+                <form className="remote-job-form" onSubmit={createRemoteJob}>
+                  <label>Projeto
+                    <select value={jobProjectId || projects[0]?.id || ""} onChange={event => setJobProjectId(event.target.value)} required disabled={!projects.length}>
+                      {projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
+                    </select>
+                  </label>
+                  <label>Instrução
+                    <textarea value={jobPrompt} onChange={event => setJobPrompt(event.target.value)} placeholder="Descreva o que o NextCode deve fazer neste projeto..." maxLength={12000} rows={4} required />
+                  </label>
+                  <div className="remote-job-options">
+                    <label>Entrega
+                      <select value={jobOutput} onChange={event => setJobOutput(event.target.value as "project-zip" | "single-file")}>
+                        <option value="project-zip">Projeto completo</option>
+                        <option value="single-file">Arquivo único</option>
+                      </select>
+                    </label>
+                    {jobOutput === "single-file" && <label>Linguagem
+                      <select value={jobLanguage} onChange={event => setJobLanguage(event.target.value)}>
+                        <option value="typescript">TypeScript</option><option value="javascript">JavaScript</option><option value="python">Python</option><option value="rust">Rust</option><option value="java">Java</option><option value="csharp">C#</option><option value="cpp">C++</option><option value="c">C</option><option value="h">H</option><option value="hpp">HPP</option>
+                      </select>
+                    </label>}
+                    <button type="submit" disabled={creatingJob || !projects.length || !jobPrompt.trim()}>{creatingJob ? "Enviando..." : "Adicionar à fila ↗"}</button>
+                  </div>
+                  {jobError && <p className="project-error" role="alert">{jobError}</p>}
+                  {!projects.length && <p className="remote-footnote">Crie um projeto antes de enviar uma tarefa.</p>}
+                </form>
+                <div className="remote-panel-heading remote-history-heading"><div><span className="eyebrow">FILA DA CLOUD</span><h3>Execuções recentes</h3></div><span className="remote-count">{jobs.length}</span></div>
                 {jobs.length ? <div className="remote-list">{jobs.slice(0, 8).map(job => <div className="remote-job" key={job.id}>
                   <span className={`job-status-dot job-${job.status}`} />
-                  <span className="remote-item-copy"><b>{job.prompt.length > 74 ? `${job.prompt.slice(0, 74)}…` : job.prompt}</b><small>{job.output_kind === "single-file" ? `Arquivo • ${job.language || "código"}` : "Projeto completo"} · {formatRemoteDate(job.created_at)}</small></span>
+                  <span className="remote-item-copy"><b>{job.prompt.length > 74 ? `${job.prompt.slice(0, 74)}…` : job.prompt}</b><small>{job.output_kind === "single-file" ? `Arquivo • ${job.language || "código"}` : "Projeto completo"} · {formatRemoteDate(job.created_at)}{job.status === "running" ? ` · ${job.progress ?? 0}%` : ""}</small></span>
                   <span className="job-status-label">{jobStatusLabel(job.status)}</span>
+                  {(job.status === "queued" || job.status === "running") && <button className="remote-revoke" onClick={() => void cancelRemoteJob(job.id)}>Cancelar</button>}
                 </div>)}</div> : <div className="remote-empty compact">{remoteLoading ? "Carregando execuções..." : "Nenhuma execução registrada."}</div>}
-                <p className="remote-footnote">Esta tela mostra o estado salvo na Cloud. Execução no computador depende do agente NextCode estar conectado.</p>
+                <p className="remote-footnote">A tarefa só sai da fila quando um Desktop/CLI com agente remoto compatível estiver conectado ao perfil.</p>
               </article>
             </div>}
           </section>
