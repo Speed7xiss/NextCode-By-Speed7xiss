@@ -16,6 +16,8 @@ $AgentsSrc = Join-Path $Root 'SubAgents'
 $Manifest  = Join-Path $StateDir 'installed-files.txt'
 $TargetExe = Join-Path $BinDir 'opencode.exe'
 $TargetVer = Join-Path $BinDir 'opencode.version'
+$NextCodeExe = Join-Path $BinDir 'nextcode.exe'
+$NextCodeVer = Join-Path $BinDir 'nextcode.version'
 
 function Write-Step([int]$number, [string]$text) {
   Write-Host "[$number/8] $text"
@@ -57,17 +59,23 @@ $installedVersion = ''
 if (Test-Path -LiteralPath $TargetVer) {
   $installedVersion = (Get-Content -Raw -LiteralPath $TargetVer).Trim()
 }
-if (-not (Test-Path -LiteralPath $TargetExe) -or $sourceVersion -ne $installedVersion) {
+if (-not (Test-Path -LiteralPath $TargetExe) -or
+    -not (Test-Path -LiteralPath $NextCodeExe) -or
+    $sourceVersion -ne $installedVersion) {
   Write-Host "      engine $installedVersion -> $sourceVersion"
   Copy-Item -LiteralPath $Engine -Destination $TargetExe -Force
+  Copy-Item -LiteralPath $Engine -Destination $NextCodeExe -Force
   if ($sourceVersion) {
     [System.IO.File]::WriteAllText($TargetVer, $sourceVersion, (New-Object System.Text.UTF8Encoding($false)))
+    [System.IO.File]::WriteAllText($NextCodeVer, $sourceVersion, (New-Object System.Text.UTF8Encoding($false)))
   }
 } else {
-  Write-Host "      engine $installedVersion already installed"
+  Write-Host "      shared engine $installedVersion already installed"
 }
 Add-Manifest $TargetExe
 Add-Manifest $TargetVer
+Add-Manifest $NextCodeExe
+Add-Manifest $NextCodeVer
 
 Write-Step 3 'Putting the CLI on PATH'
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
@@ -131,12 +139,17 @@ if (-not $?) { throw 'Adaptive memory setup failed.' }
 Write-Step 8 'Verifying'
 $reported = & $TargetExe --version 2>&1
 if ($LASTEXITCODE -ne 0) {
-  throw "The installed CLI failed its version check: $reported"
+  throw "The compatibility CLI failed its version check: $reported"
+}
+$nextCodeReported = & $NextCodeExe --version 2>&1
+if ($LASTEXITCODE -ne 0) {
+  throw "The NextCode CLI failed its version check: $nextCodeReported"
 }
 
 Write-Host ''
 Write-Host 'NextCode is installed like a stock OpenCode:'
 Write-Host "  command : $TargetExe"
 Write-Host "  version : $reported"
-Write-Host '  run it  : open a new terminal, then type opencode'
+Write-Host '  run it  : open a new terminal, then type nextcode'
+Write-Host '  alias   : opencode remains available for compatibility'
 Write-Host '  remove  : run uninstall.bat from this folder'
