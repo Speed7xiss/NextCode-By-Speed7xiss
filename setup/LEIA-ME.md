@@ -13,7 +13,7 @@ Discord: https://discord.gg/ZbXw82pjfG
 3. Dê **duplo clique em `1 - INSTALAR.bat`**.
 
 Se você recebeu **só a pasta `setup`**, também funciona: a subpasta `payload`
-contém a persona, as skills e os subagents, e o instalador baixa o engine da
+contém as instruções do projeto, as skills e os subagents, e o instalador baixa o engine da
 release pública. O que não vem nela é o app desktop (`NextCode.exe`) — para isso
 é preciso o zip completo.
 
@@ -67,12 +67,11 @@ continua sendo o modelo exclusivo até você usar `-SetDefault` ou escolhê-lo n
 
 O NextCode ativa `opencode-mem@3` durante a instalação. Ele salva memórias do projeto e um perfil de preferências entre sessões, faz captura automática quando a conversa fica ociosa e recupera contexto relevante depois. O banco e os embeddings ficam locais; a captura automática usa o modelo/provedor selecionado no OpenCode, então o conteúdo necessário para resumir sessões é enviado a esse provedor. O painel local fica em `http://127.0.0.1:4747`.
 
-## Reset de uso
+## Limites e provedores
 
-Quando aparecer o limite, clique em **reset usage** no app. Ele usa o WARP para
-trocar o IP e, se o Cloudflare recusar, cai para Tor automaticamente.
-Se o reset falhar, rode `3 - DIAGNOSTICO.bat` e leia as mensagens — elas dizem
-exatamente qual etapa travou.
+Os limites de uso são definidos pelo provedor/modelo conectado. O NextCode não garante uso ilimitado nem deve ser usado para contornar limites, controles de acesso ou políticas de terceiros. Se um provedor bloquear uma solicitação, consulte a documentação oficial dele ou selecione outro provedor disponível na sua conta.
+
+O WARP/proxy, quando configurado, é uma opção de conectividade de rede. Ele não aumenta cotas nem garante acesso a serviços de terceiros.
 
 ## Atualização
 
