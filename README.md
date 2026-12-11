@@ -42,6 +42,16 @@ after `update.bat` swaps in a newer engine, re-run `setup.bat` to refresh the gl
 `uninstall.bat` removes exactly the files setup wrote (tracked in
 `%LOCALAPPDATA%\NextCode\installed-files.txt`), restores `opencode.json` and cleans PATH.
 
+## Adaptive memory
+
+NextCode installs `opencode-mem@3` as an OpenCode plugin. It keeps project memories and a cross-project user profile in a local database, captures useful work after sessions go idle, and recalls relevant memories in later sessions. Embeddings run locally on CPU; the memory database is encrypted at rest and stored under `%USERPROFILE%\\.opencode-mem\\data`.
+
+The setup preserves the existing `opencode.json` / `opencode.jsonc` file and adds only the plugin registration. Plugin settings live in `%USERPROFILE%\\.config\\opencode\\opencode-mem.jsonc`. Auto-capture uses the provider and model selected in the OpenCode config; the configured provider must support structured output. The memory dashboard is local-only at `http://127.0.0.1:4747`. Conversation context used for auto-capture is sent to that configured provider; local storage does not mean provider requests stay on-device.
+
+## Automatic local model startup
+
+Run `setup\\4 - MODELO LOCAL.bat` once to install llama.cpp and download the selected GGUF model. This writes `%LOCALAPPDATA%\\NextCode\\local-model.json`. When `NextCode.exe` starts, the desktop checks whether the configured local endpoint is already listening and starts `llama-server.exe` if needed. The process is stopped when the desktop app exits. The local provider is registered as `local/nextcode-local`; the exclusive provider remains the default unless `-SetDefault` is passed to the setup script.
+
 ## Exclusive brain (unlimited / vision / files)
 
 No Ollama, no local runtime, no API key. The brain is the NextCode-only
