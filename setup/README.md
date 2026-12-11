@@ -35,7 +35,8 @@ Implementação em `scripts\`:
 | `autoupdate.ps1` | updater por manifesto com hash e rollback |
 | `select-nextcode-model.ps1` | default `opencode/*-free` |
 | `validate-agents.ps1` | valida frontmatter, IDs, corpos e sincronização do payload |
-| `local-model.ps1` | instala/configura llama.cpp; o desktop inicia e encerra o processo local automaticamente |\n| `enable-memory.ps1` | registra `opencode-mem@3` sem substituir o JSONC do usuário e configura memória adaptativa |
+| `local-model.ps1` | instala/configura llama.cpp; o desktop inicia e encerra o processo local automaticamente |
+| `enable-memory.ps1` | registra `opencode-mem@3` sem substituir o JSONC do usuário e configura memória adaptativa |
 
 Logs e rollback: `backup\autoupdate.log`, `backup\opencode-cli-<versao>.exe`,
 `backup\autoupdate-state.json`. Config da API: `update-api.txt` na raiz do projeto.
