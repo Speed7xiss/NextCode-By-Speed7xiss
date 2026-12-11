@@ -20,16 +20,16 @@ Os `.bat` na raiz do projeto são atalhos para os botões numerados.
 
 Ordem para uma máquina nova:
 
-1. `1 - INSTALAR.bat` — WebView2, WARP, setup global, modelo e smoke test
+1. `1 - INSTALAR.bat` — valida pacote, instala WebView2, configura CLI/modelo e conecta Discord (WARP é opcional)
 2. `3 - DIAGNOSTICO.bat` — mostra reset, proxy WARP, MITM e API; aplica correções
 3. `2 - ATUALIZAR.bat -Check` — consulta a versão no manifesto
-4. `2 - ATUALIZAR.bat` — valida SHA-256, troca o engine e mantém rollback
+4. `2 - ATUALIZAR.bat` — valida HTTPS, tamanho e SHA-256, troca o engine e mantém rollback
 
 Implementação em `scripts\`:
 
 | Arquivo | Função |
 |---|---|
-| `install.ps1` | installer completo da comunidade |
+| `install.ps1` | instalador com validação de pacote, WebView2, bundle com rollback e WARP opcional |
 | `setup.ps1` | instala `nextcode.exe` e o alias compatível `opencode.exe` a partir do mesmo engine; AGENTS.md + Skills + SubAgents |
 | `doctor.ps1` | diagnóstico e correção de reset/proxy/API |
 | `autoupdate.ps1` | updater por manifesto com hash e rollback |
