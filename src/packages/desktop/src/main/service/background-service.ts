@@ -10,6 +10,7 @@ import { cleanStages } from "./cli-stages"
 import { keptStages, serviceVersion, shouldRetryEnsure } from "./cli-version"
 import { DesktopCli } from "./desktop-cli"
 import { SidecarCredentials } from "./sidecar-credentials"
+import { ensureNextCodeDeviceAuthorization } from "./nextcode-cloud-auth"
 import { takeSidecarProbe } from "./sidecar-probe"
 
 export * as BackgroundService from "./background-service"
@@ -27,6 +28,7 @@ export const layer = Layer.effect(
   Service,
   Effect.gen(function* () {
     const context = yield* Effect.context<FileSystem.FileSystem | Path.Path | DesktopCli.Service>()
+    yield* Effect.tryPromise({ try: ensureNextCodeDeviceAuthorization, catch: (error) => error instanceof Error ? error : new Error(String(error)) })
 
     return Service.of(
       yield* BackgroundServiceMachine.make({
