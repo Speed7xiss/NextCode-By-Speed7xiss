@@ -1,4 +1,4 @@
-import { dialog, shell } from "electron"
+import { clipboard, dialog, shell } from "electron"
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
 import { homedir } from "node:os"
 import { join } from "node:path"
@@ -66,13 +66,14 @@ export async function ensureNextCodeDeviceAuthorization() {
     throw new Error("NextCode Cloud returned an invalid device authorization response.")
   }
 
+  clipboard.writeText(start.user_code)
   await shell.openExternal(verificationUrl.toString())
   const deadline = Date.now() + Math.min(Math.max(start.expires_in || 600, 30), 600) * 1000
   const choice = await dialog.showMessageBox({
     type: "info",
     title: "Connect NextCode with Discord",
     message: `Enter this code in the browser page that just opened:\n\n${start.user_code}`,
-    detail: "Sign in with Discord, approve this device, then return here and choose Continue. This code expires in 10 minutes.",
+    detail: "The code was copied to your clipboard. Sign in with Discord, paste it into the browser page, approve this device, then return here and choose Continue. This code expires in 10 minutes.",
     buttons: ["Continue", "Cancel"],
     defaultId: 0,
     cancelId: 1,
