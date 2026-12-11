@@ -37,6 +37,22 @@ process.env.no_proxy = noProxy
 const dns = await import("node:dns")
 dns.setDefaultResultOrder("ipv4first")
 
+const args = process.argv.slice(2)
+const command = args[0]
+const skipCloudAuth =
+  args.includes("--help") ||
+  args.includes("-h") ||
+  args.includes("--version") ||
+  args.includes("-v") ||
+  ["upgrade", "update", "uninstall"].includes(command ?? "") ||
+  (command === "auth" && args[1] === "device") ||
+  (command === "service" && ["stop", "status"].includes(args[1] ?? ""))
+
+if (!skipCloudAuth) {
+  const { verifyNextCodeCloudDevice } = await import("./services/nextcode-cloud-auth")
+  await verifyNextCodeCloudDevice()
+}
+
 ensurePluginRuntime()
 
 if (process.env.OPENCODE_SSH_ASKPASS_PORT) {
