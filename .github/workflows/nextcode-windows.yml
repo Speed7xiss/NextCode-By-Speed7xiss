@@ -9,6 +9,10 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: nextcode-windows-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -73,3 +77,19 @@ jobs:
           }
           Write-Host "CLI version: $version"
           Write-Host "Desktop and CLI artifacts are present."
+
+      - name: Package launcher update archive
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "build\*" -DestinationPath "nextcode-launcher-win-x64.zip" -CompressionLevel Optimal -Force
+          $hash = (Get-FileHash -LiteralPath "nextcode-launcher-win-x64.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath "SHA256SUMS" -Value "$hash  nextcode-launcher-win-x64.zip" -Encoding ascii
+
+      - name: Upload release-ready launcher bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: nextcode-launcher-win-x64
+          path: |
+            nextcode-launcher-win-x64.zip
+            SHA256SUMS
+          if-no-files-found: error
